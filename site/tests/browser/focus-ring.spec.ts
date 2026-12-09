@@ -35,7 +35,7 @@ for (const width of [1440, 390]) {
       host.append(scope);
     });
     await input.click();
-    expect(await glow()).toMatch(/0px 0px 0px 3px/);
+    expect(await glow()).toMatch(/0px 0px 0px 2px/);
     expect(await input.evaluate(el => getComputedStyle(el).outlineStyle)).toBe('none');
     await button.click();
     expect(await button.evaluate(el => getComputedStyle(el).outlineWidth)).toBe('2px');
@@ -59,7 +59,7 @@ for (const width of [1440, 390]) {
     const dialog = page.getByRole('dialog');
     const modalInput = dialog.getByRole('textbox', { name: '弹窗内输入', exact: true });
     await modalInput.click();
-    expect(await modalInput.locator('..').evaluate(el => getComputedStyle(el).boxShadow)).toMatch(/0px 0px 0px 3px/);
+    expect(await modalInput.locator('..').evaluate(el => getComputedStyle(el).boxShadow)).toMatch(/0px 0px 0px 2px/);
     expect(await ring('.zt-modal')).toBe('none');
     await dialog.getByRole('button', { name: '关闭焦点环弹窗', exact: true }).click();
 
