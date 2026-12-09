@@ -16,6 +16,7 @@ export interface ZtFormFieldContext {
   element: Ref<HTMLElement | undefined>
   size: ComputedRef<ZtComponentSize>
   disabled: ComputedRef<boolean>
+  readonly?: ComputedRef<boolean>
   validateState: Ref<ZtFormItemValidateStatus>
   validateMessage: Ref<string>
   validate: (trigger?: ZtFormValidateTrigger) => Promise<boolean>

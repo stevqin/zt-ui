@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { entryStatusStyle } from '../autocomplete/status';
 import { computed, inject, ref, toRef, watch } from 'vue';
 import { ZtPopover } from '../popover';
@@ -20,6 +21,7 @@ const props = withDefaults(defineProps<ZtColorPickerProps>(), {
   readonly: false,
   clearable: false,
 });
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'));
 const emit = defineEmits<{
   'update:modelValue': [value: string];
@@ -39,7 +41,7 @@ const form = inject(ztFormItemKey, undefined),
     color.value ? toHex(color.value, true) : 'transparent',
   );
 function setVisible(value: boolean) {
-  if (value && (disabled.value || props.readonly)) return;
+  if (value && (disabled.value || effectiveReadonly.value)) return;
   if (value !== visible.value) {
     visible.value = value;
     emit('visible-change', value);
@@ -49,13 +51,13 @@ function close() {
   setVisible(false);
 }
 function commit(value: string) {
-  if (disabled.value || props.readonly) return;
+  if (disabled.value || effectiveReadonly.value) return;
   emit('update:modelValue', value);
   emit('change', value);
   close();
   button.value?.focus();
 }
-watch([disabled, () => props.readonly], ([off, read]) => {
+watch([disabled, () => effectiveReadonly.value], ([off, read]) => {
   if (off || read) close();
 });
 defineExpose({
@@ -73,11 +75,11 @@ defineExpose({
         form?.validateState.value === 'error' ? 'danger' : status,
       )
     "
-    :class="[`zt-color-picker--${size}`, { 'is-form-underline': underline, 'is-open': visible, 'is-disabled': disabled, 'is-readonly': readonly }]"
+    :class="[`zt-color-picker--${size}`, { 'is-form-underline': underline, 'is-open': visible, 'is-disabled': disabled, 'is-readonly': effectiveReadonly }]"
     ><ZtPopover
       :visible="visible"
       trigger="click"
-      :disabled="disabled || readonly"
+      :disabled="disabled || effectiveReadonly"
       :show-arrow="false"
       placement="bottom-start"
       @update:visible="setVisible"
@@ -88,7 +90,7 @@ defineExpose({
         type="button"
         aria-label="选择颜色"
         :disabled="disabled"
-        :aria-readonly="readonly"
+        :aria-readonly="effectiveReadonly"
         :aria-expanded="visible"
         :aria-invalid="
           (!!modelValue && !color) ||
@@ -111,7 +113,7 @@ defineExpose({
           :show-alpha="showAlpha"
           :presets="presets"
           :disabled="disabled"
-          :readonly="readonly"
+          :readonly="effectiveReadonly"
           :clearable="clearable"
           :size="size"
           @update:model-value="commit"

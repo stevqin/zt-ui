@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useFormControlAppearance } from '../form/useFormControlAppearance'
 import { useZtSize } from '../config-provider/context'
 import { toRef, computed, inject, ref, useAttrs, watch } from 'vue'
@@ -21,6 +22,7 @@ const props = withDefaults(defineProps<ZtInputNumberProps>(), {
   controls: true,
   controlsPosition: 'default',
 })
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'))
 
 const emit = defineEmits<{
@@ -57,7 +59,7 @@ const classes = computed(() => [
   props.controlsPosition === 'right' && 'zt-input-number--controls-right',
   !props.controls && 'zt-input-number--without-controls',
   effectiveDisabled.value && 'is-disabled',
-  props.readonly && 'is-readonly',
+  effectiveReadonly.value && 'is-readonly',
 ])
 const effectiveSize = useZtSize(props, () => formItem?.size.value)
 const effectiveDisabled = computed(() => props.disabled || formItem?.disabled.value || false)
@@ -69,8 +71,8 @@ const describedBy = computed(() => {
   const own = attrs['aria-describedby']
   return typeof own === 'string' ? own : formItem?.validateMessage.value ? formItem.errorId : undefined
 })
-const decreaseDisabled = computed(() => effectiveDisabled.value || props.readonly || (props.modelValue != null && props.modelValue <= props.min))
-const increaseDisabled = computed(() => effectiveDisabled.value || props.readonly || (props.modelValue != null && props.modelValue >= props.max))
+const decreaseDisabled = computed(() => effectiveDisabled.value || effectiveReadonly.value || (props.modelValue != null && props.modelValue <= props.min))
+const increaseDisabled = computed(() => effectiveDisabled.value || effectiveReadonly.value || (props.modelValue != null && props.modelValue >= props.max))
 
 function decimals(value: number) {
   const source = String(value).toLowerCase()
@@ -216,7 +218,7 @@ function commit() {
 }
 
 function stepBy(direction: 1 | -1) {
-  if (effectiveDisabled.value || props.readonly) return
+  if (effectiveDisabled.value || effectiveReadonly.value) return
   const oldValue = props.modelValue ?? null
   const base = oldValue ?? (Number.isFinite(props.min) ? props.min : 0)
   const next = normalize(base + props.step * direction)
@@ -256,7 +258,7 @@ defineExpose({
       v-bind="inputAttrs"
       :id="String(attrs.id ?? formItem?.inputId ?? '') || undefined"
       :disabled="effectiveDisabled"
-      :readonly="readonly"
+      :readonly="effectiveReadonly"
       :aria-valuemin="Number.isFinite(min) ? min : undefined"
       :aria-valuemax="Number.isFinite(max) ? max : undefined"
       :aria-valuenow="modelValue == null ? undefined : modelValue"

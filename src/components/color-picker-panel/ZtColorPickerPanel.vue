@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { entryStatusStyle } from '../autocomplete/status';
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useZtConfig, useZtSize } from '../config-provider/context';
@@ -16,6 +17,7 @@ const props = withDefaults(defineProps<ZtColorPickerPanelProps>(), {
   readonly: false,
   clearable: false,
 });
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const emit = defineEmits<{
   'update:modelValue': [value: string];
   change: [value: string];
@@ -27,7 +29,7 @@ const form = inject(ztFormItemKey, undefined),
   size = useZtSize(props, () => form?.size.value),
   config = useZtConfig(),
   disabled = computed(
-    () => props.disabled || form?.disabled.value || props.readonly,
+    () => props.disabled || form?.disabled.value || effectiveReadonly.value,
   ),
   hue = ref(0),
   saturation = ref(1),

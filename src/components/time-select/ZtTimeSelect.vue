@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { entryStatusStyle } from '../autocomplete/status';
 import { toRef, inject } from 'vue';
 import { ztFormItemKey } from '../form/context';
@@ -22,6 +23,7 @@ const props = withDefaults(defineProps<ZtTimeSelectProps>(), {
   filterable: true,
   placeholder: '请选择时间',
 });
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'));
 const emit = defineEmits<{
   'update:modelValue': [value: string | null];
@@ -58,7 +60,7 @@ defineExpose({
     :options="options"
     :size="size"
     :disabled="disabled"
-    :readonly="readonly"
+    :readonly="effectiveReadonly"
     :clearable="clearable"
     :filterable="filterable"
     :placeholder="placeholder"

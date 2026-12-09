@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useFormControlAppearance } from '../form/useFormControlAppearance'
 import { useZtSize } from '../config-provider/context'
 import { toRef, computed, inject, ref } from 'vue'
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<ZtPasswordProps>(), {
   showWordLimit: false,
   showToggle: true,
 })
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'))
 
 const emit = defineEmits<{
@@ -66,7 +68,7 @@ defineExpose({
     :size="effectiveSize"
     :status="status"
     :disabled="effectiveDisabled"
-    :readonly="readonly"
+    :readonly="effectiveReadonly"
     :autocomplete="props.autocomplete"
     :clearable="clearable"
     :maxlength="maxlength"

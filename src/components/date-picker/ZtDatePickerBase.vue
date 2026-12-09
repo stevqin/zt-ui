@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useZtConfig } from '../config-provider/context';
 const { style: providerStyle } = useZtConfig();
 import { useZtSize } from '../config-provider/context';
@@ -49,6 +50,7 @@ const props = withDefaults(
     showHolidays: true,
   },
 );
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const emit = defineEmits<{
   'update:modelValue': [value: ZtDatePickerValue];
   change: [value: ZtDatePickerValue];
@@ -346,7 +348,7 @@ function open() {
   if (props.inline) return;
   if (
     disabled.value ||
-    props.readonly ||
+    effectiveReadonly.value ||
     overlay?.interactive.value === false ||
     visible.value
   )
@@ -397,12 +399,12 @@ function commit(value: ZtDatePickerValue) {
   focus();
 }
 function clear() {
-  if (disabled.value || props.readonly || !displayValue.value) return;
+  if (disabled.value || effectiveReadonly.value || !displayValue.value) return;
   commit(null);
   emit('clear');
 }
 function selectDay(date: Date) {
-  if (disabled.value || props.readonly || isDisabled(date)) return;
+  if (disabled.value || effectiveReadonly.value || isDisabled(date)) return;
   const key = periodKey(date);
   active.value = key;
   if (range.value) {
@@ -421,11 +423,11 @@ function selectDay(date: Date) {
   if (!requiresConfirmation.value && draft.value !== null) commit(draft.value);
 }
 function confirm() {
-  if (!disabled.value && !props.readonly && draft.value !== null)
+  if (!disabled.value && !effectiveReadonly.value && draft.value !== null)
     commit(draft.value);
 }
 function applyShortcut(shortcut: ZtDatePickerShortcut) {
-  if (disabled.value || props.readonly) return;
+  if (disabled.value || effectiveReadonly.value) return;
   const value = typeof shortcut.value === 'function' ? shortcut.value() : shortcut.value;
   const rawEntries = Array.isArray(value) ? value : value === null ? [] : [value];
   if ((range.value && rawEntries.length !== 2) || (!range.value && rawEntries.length !== 1)) return;
@@ -599,7 +601,7 @@ watch(
 watch(size, () => {
   if (visible.value) void nextTick(updatePosition);
 });
-watch([disabled, () => props.readonly], ([off, readonly]) => {
+watch([disabled, () => effectiveReadonly.value], ([off, readonly]) => {
   if (off || readonly) close();
 });
 watch(
@@ -627,9 +629,9 @@ defineExpose({ focus, blur, open, close, clear });
       `zt-date-picker--status-${status}`,
       {
         'is-disabled': disabled,
-        'is-readonly': readonly,
+        'is-readonly': effectiveReadonly,
         'is-open': visible,
-        'has-clear': clearable && displayValue && !disabled && !readonly,
+        'has-clear': clearable && displayValue && !disabled && !effectiveReadonly,
         'is-range': range,
         'is-error': formItem?.validateState.value === 'error',
       },
@@ -658,7 +660,7 @@ defineExpose({ focus, blur, open, close, clear });
       :placeholder="placeholder"
       readonly
       :disabled="disabled"
-      :aria-readonly="readonly"
+      :aria-readonly="effectiveReadonly"
       :aria-label="
         (attrs['aria-label'] as string) ??
         (!formItem && !attrs['aria-labelledby'] ? placeholder : undefined)
@@ -680,7 +682,7 @@ defineExpose({ focus, blur, open, close, clear });
       @focus="emit('focus', $event)"
     />
     <button
-      v-if="clearable && displayValue && !disabled && !readonly"
+      v-if="clearable && displayValue && !disabled && !effectiveReadonly"
       class="zt-date-picker__clear"
       type="button"
       aria-label="清空日期"
@@ -742,7 +744,7 @@ defineExpose({ focus, blur, open, close, clear });
               :key="mode"
               :model-value="calendar.month"
               :mode="mode"
-              :period-disabled="date => disabled || readonly || isDisabled(date)"
+              :period-disabled="date => disabled || effectiveReadonly || isDisabled(date)"
               :selected="date => periodKey(date) === start || periodKey(date) === end"
               :in-range="date => Boolean(range && bounds[0] && periodKey(date) > bounds[0] && periodKey(date) < bounds[1])"
               @pick="selectDay"
@@ -779,7 +781,7 @@ defineExpose({ focus, blur, open, close, clear });
                       key === dateKey(new Date()) ? 'date' : undefined
                     "
                     :tabindex="key === active ? 0 : -1"
-                    :disabled="disabled || readonly || isDisabled(date)"
+                    :disabled="disabled || effectiveReadonly || isDisabled(date)"
                     :class="{
                       'is-other': outside,
                       'is-selected': key === start || key === end,
@@ -825,7 +827,7 @@ defineExpose({ focus, blur, open, close, clear });
               :size="size"
               :status="status === 'error' ? 'danger' : status"
               :disabled="disabled"
-              :readonly="readonly"
+              :readonly="effectiveReadonly"
               :underline="false"
               @update:model-value="updateTime(endpoint, $event)"
             />
@@ -840,7 +842,7 @@ defineExpose({ focus, blur, open, close, clear });
             :key="shortcut.label"
             type="button"
             :data-shortcut="shortcut.label"
-            :disabled="disabled || readonly"
+            :disabled="disabled || effectiveReadonly"
             @click="applyShortcut(shortcut)"
           >{{ shortcut.label }}</button>
         </div>

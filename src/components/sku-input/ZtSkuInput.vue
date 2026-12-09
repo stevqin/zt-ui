@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends ZtSkuInputValueType = 'object'">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { computed, inject, nextTick, ref, useId, watch } from 'vue'
 import ZtInput from '../input/ZtInput.vue'
 import ZtImage from '../image/ZtImage.vue'
@@ -11,6 +12,7 @@ import './sku-input.scss'
 
 defineOptions({ name: 'ZtSkuInput' })
 const props = withDefaults(defineProps<ZtSkuInputProps<T>>(), { max: 999999, disabled: false, readonly: false, showImage: true, showSummary: true, showProductInfo: true })
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const emit = defineEmits<ZtSkuInputEmits<T>>()
 defineSlots<ZtSkuInputSlots<T>>()
 const root = ref<HTMLElement>()
@@ -27,7 +29,7 @@ const values = computed(() => currentQuantities(matrix.value, props.modelValue ?
 const result = computed(() => quantityResult<T>(props.product, matrix.value, values.value, props.valueType))
 const productNo = computed(() => props.product.product_no ?? props.product.spu)
 watch(productNo, () => { internal.value = {} })
-const editable = (row: number, col: number) => Boolean(!effectiveDisabled.value && !props.readonly && matrix.value.rows[row]?.cells[col] && !matrix.value.rows[row]?.cells[col]?.disabled)
+const editable = (row: number, col: number) => Boolean(!effectiveDisabled.value && !effectiveReadonly.value && matrix.value.rows[row]?.cells[col] && !matrix.value.rows[row]?.cells[col]?.disabled)
 const valueAt = (row: number, col: number) => values.value[matrix.value.rows[row]?.cells[col]?.source.sku ?? ''] ?? 0
 const rowTotal = (row: number) => matrix.value.rows[row]?.cells.reduce((total, _, col) => total + valueAt(row, col), 0) ?? 0
 const columnTotal = (col: number) => matrix.value.rows.reduce((total, _, row) => total + valueAt(row, col), 0)
@@ -98,7 +100,7 @@ const focus: ZtSkuInputInstance['focus'] = sku => {
 defineExpose<ZtSkuInputInstance>({ focus })
 </script>
 <template>
-  <section ref="root" class="zt-sku-input" :class="[`zt-sku-input--${size}`, { 'is-disabled': effectiveDisabled, 'is-readonly': readonly, 'zt-sku-input--without-product-info': !showProductInfo }]" aria-label="SKU 数量快速录入">
+  <section ref="root" class="zt-sku-input" :class="[`zt-sku-input--${size}`, { 'is-disabled': effectiveDisabled, 'is-readonly': effectiveReadonly, 'zt-sku-input--without-product-info': !showProductInfo }]" aria-label="SKU 数量快速录入">
     <header v-if="showProductInfo" class="zt-sku-input__header"><div class="zt-sku-input__identity"><h3 v-if="product.product_name">{{ product.product_name }}</h3><span class="zt-sku-input__product-no">{{ productNo }}</span></div><span class="zt-sku-input__hint">按颜色与尺码录入数量</span></header>
     <div v-if="matrix.columns.length && matrix.rows.length" class="zt-sku-input__scroll" tabindex="0" aria-label="颜色尺码数量矩阵">
       <table class="zt-sku-input__table" :style="{ '--sku-column-count': matrix.columns.length, '--sku-summary-count': showSummary ? 1 : 0 }">
@@ -108,7 +110,7 @@ defineExpose<ZtSkuInputInstance>({ focus })
         <tbody><tr v-for="(row, r) in matrix.rows" :key="row.source.skc" :class="{ 'is-disabled': row.source.disabled }">
           <th scope="row" class="zt-sku-input__color"><div class="zt-sku-input__color-content"><span v-if="showImage" class="zt-sku-input__image"><ZtImage v-if="row.source.image_url" :src="row.source.image_url" :alt="row.source.color_name || row.source.skc" fit="contain" :show-preview="false" /><ZtIcon v-else name="image" /></span><span class="zt-sku-input__color-info"><strong>{{ row.source.color_name || row.source.color_code || row.source.skc }}</strong><code>{{ row.source.color_code || row.source.skc }}</code></span></div></th>
           <td v-for="(cell, c) in row.cells" :key="matrix.columns[c]!.code" :data-row="r" :data-col="c" :data-sku="cell?.source.sku" :class="{ 'is-unavailable': !cell, 'is-disabled': cell?.disabled, 'has-value': valueAt(r, c) > 0 }" @compositionstart="composing.add($event.target as HTMLInputElement)" @compositionend="onCompositionEnd($event, r, c)" @input="onInput($event, r, c)" @paste="onPaste($event, r, c)" @keydown="onKeydown($event, r, c)">
-            <ZtInput v-if="cell" :id="`${inputId}-${r}-${c}`" :model-value="valueAt(r, c) || ''" :size="size" :underline="false" :disabled="effectiveDisabled || cell.disabled" :readonly="readonly" inputmode="numeric" pattern="[0-9]*" autocomplete="off" :aria-label="`${row.source.color_name || row.source.color_code || row.source.skc} ${matrix.columns[c]!.name} 数量`" :aria-description="cell.disabled ? '此规格不可编辑' : undefined" />
+            <ZtInput v-if="cell" :id="`${inputId}-${r}-${c}`" :model-value="valueAt(r, c) || ''" :size="size" :underline="false" :disabled="effectiveDisabled || cell.disabled" :readonly="effectiveReadonly" inputmode="numeric" pattern="[0-9]*" autocomplete="off" :aria-label="`${row.source.color_name || row.source.color_code || row.source.skc} ${matrix.columns[c]!.name} 数量`" :aria-description="cell.disabled ? '此规格不可编辑' : undefined" />
             <span v-else title="此颜色无该尺码" aria-label="无此规格">—</span>
           </td>
           <td v-if="showSummary" class="zt-sku-input__sum">{{ rowTotal(r) || '—' }}</td>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useZtSize } from '../config-provider/context'
 import { computed, inject } from 'vue'
 import type { ZtRadioProps } from './types'
@@ -13,6 +14,7 @@ const props = withDefaults(defineProps<ZtRadioProps>(), {
   disabled: false,
   status: 'primary',
 })
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 
 const emit = defineEmits<{
   'update:modelValue': [val: unknown]
@@ -24,7 +26,7 @@ const group = inject(radioGroupKey, null)
 const formItem = inject(ztFormItemKey, undefined)
 const isGroup = computed(() => !!group)
 const isDisabled = useZtControlDisabled(() => props.disabled || group?.disabled.value || false)
-const isReadonly = computed(() => Boolean(props.readonly || group?.readonly?.value))
+const isReadonly = computed(() => Boolean(effectiveReadonly.value || group?.readonly?.value))
 const actualSize = useZtSize(props, () => group?.size.value ?? formItem?.size.value)
 const actualStatus = computed(() => group?.status.value ?? props.status)
 

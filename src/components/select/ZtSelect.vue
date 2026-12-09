@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useFormControlAppearance } from '../form/useFormControlAppearance';
 import { useZtConfig } from '../config-provider/context';
 const { style: providerStyle, theme: providerTheme } = useZtConfig();
@@ -55,6 +56,7 @@ const props = withDefaults(defineProps<ZtSelectProps>(), {
   noDataText: '暂无数据',
   remoteErrorText: '加载失败，请重试',
 });
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'));
 
 const emit = defineEmits<{
@@ -142,7 +144,7 @@ const hasSelection = computed(() =>
       (singleValue(props.modelValue) !== null &&
         singleValue(props.modelValue) !== ''),
 );
-const editable = computed(() => !effectiveDisabled.value && !props.readonly)
+const editable = computed(() => !effectiveDisabled.value && !effectiveReadonly.value)
 const canClear = computed(
   () => props.clearable && hasSelection.value && editable.value,
 );
@@ -267,7 +269,7 @@ const classes = computed(() => [
   underline.value && 'is-form-underline',
   effectiveSize.value !== 'default' && `zt-select--${effectiveSize.value}`,
   effectiveDisabled.value && 'is-disabled',
-  props.readonly && 'is-readonly',
+  effectiveReadonly.value && 'is-readonly',
   visible.value && 'is-open',
   (props.filterable || props.remote) && 'is-searchable',
   keyword.value && 'has-keyword',
@@ -652,7 +654,7 @@ defineExpose({ focus, blur, open, close, clear });
         :id="String(attrs.id ?? formItem?.inputId ?? selectId)"
         role="combobox"
         :disabled="effectiveDisabled"
-        :readonly="props.readonly || panelSearch || (!filterable && !remote)"
+        :readonly="effectiveReadonly || panelSearch || (!filterable && !remote)"
         :value="inputValue"
         :placeholder="
           !selectedOption && !selectedValues.length
@@ -663,7 +665,7 @@ defineExpose({ focus, blur, open, close, clear });
         aria-haspopup="listbox"
         :aria-controls="listboxId"
         :aria-activedescendant="panelSearch ? undefined : activeOptionId"
-        :aria-readonly="props.readonly || undefined"
+        :aria-readonly="effectiveReadonly || undefined"
         :aria-disabled="effectiveDisabled"
         :aria-invalid="ariaInvalid"
         :aria-describedby="describedBy"

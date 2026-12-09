@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useFormControlAppearance } from '../form/useFormControlAppearance'
 import { useZtSize } from '../config-provider/context'
 import { toRef, computed, inject, nextTick, ref, useAttrs } from 'vue'
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<ZtInputProps>(), {
   clearable: false,
   showWordLimit: false,
 })
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'))
 
 const emit = defineEmits<{
@@ -36,7 +38,7 @@ const inputRef = ref<HTMLInputElement>()
 const text = computed(() => props.modelValue == null ? '' : String(props.modelValue))
 const effectiveSize = useZtSize(props, () => formItem?.size.value)
 const effectiveDisabled = computed(() => props.disabled || formItem?.disabled.value || false)
-const canClear = computed(() => props.clearable && text.value.length > 0 && !effectiveDisabled.value && !props.readonly)
+const canClear = computed(() => props.clearable && text.value.length > 0 && !effectiveDisabled.value && !effectiveReadonly.value)
 const ariaInvalid = computed(() => props.status === 'error' || formItem?.validateState.value === 'error' ? 'true' : undefined)
 const describedBy = computed(() => {
   const own = attrs['aria-describedby']
@@ -48,7 +50,7 @@ const classes = computed(() => [
   effectiveSize.value !== 'default' && `zt-input--${effectiveSize.value}`,
   props.status !== 'default' && `zt-input--${props.status}`,
   effectiveDisabled.value && 'is-disabled',
-  props.readonly && 'is-readonly',
+  effectiveReadonly.value && 'is-readonly',
   canClear.value && 'is-clearable',
 ])
 const inputAttrs = computed(() => {
@@ -119,7 +121,7 @@ defineExpose({ focus, blur, select, clear, input: inputRef })
         v-bind="inputAttrs"
         :id="String(attrs.id ?? formItem?.inputId ?? '') || undefined"
         :disabled="effectiveDisabled"
-        :readonly="readonly"
+        :readonly="effectiveReadonly"
         :autocomplete="props.autocomplete"
         :maxlength="maxlength"
         :aria-invalid="ariaInvalid"

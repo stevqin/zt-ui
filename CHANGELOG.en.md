@@ -2,6 +2,14 @@
 
 **English** · [简体中文](./CHANGELOG.md)
 
+## 0.13.9 — 2026-12-09
+
+### Added
+
+- **FormItem state inheritance** adds `readonly` and `disabled`. Descendant controls inherit state changes while retaining their own restrictions and any disabled parent Form. Sibling fields keep independent states.
+- **Readonly interactions** cover inputs, selections, date and time pickers, radios, checkboxes, switches, and other controls that support readonly. Changing a field to readonly or disabled closes open selection panels and preserves values.
+- **Form examples** configure state on `ZtFormItem` to demonstrate editable, readonly, disabled, and validation styles.
+
 ## 0.13.8 — 2026-12-09
 
 ### Improved

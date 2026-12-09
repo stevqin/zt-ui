@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { entryStatusStyle } from '../autocomplete/status';
 import { computed, inject, ref } from 'vue';
 import { useZtSize } from '../config-provider/context';
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<ZtRateProps>(), {
   texts: () => [],
   label: '评分',
 });
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const emit = defineEmits<{
   'update:modelValue': [value: number];
   change: [value: number];
@@ -40,7 +42,7 @@ const form = inject(ztFormItemKey, undefined),
   text = computed(
     () => props.texts[Math.ceil(display.value) - 1] ?? String(display.value),
   ),
-  editable = computed(() => !disabled.value && !props.readonly);
+  editable = computed(() => !disabled.value && !effectiveReadonly.value);
 function set(value: number, toggle = false) {
   if (!editable.value) return;
   value = Math.min(max.value, Math.max(0, value));
@@ -85,7 +87,7 @@ function key(e: KeyboardEvent) {
         form?.validateState.value === 'error' ? 'danger' : status,
       )
     "
-    :class="[`zt-rate--${size}`, { 'is-readonly': readonly, 'is-disabled': disabled }]"
+    :class="[`zt-rate--${size}`, { 'is-readonly': effectiveReadonly, 'is-disabled': disabled }]"
     role="slider"
     :tabindex="disabled ? -1 : 0"
     :aria-label="label"
@@ -94,7 +96,7 @@ function key(e: KeyboardEvent) {
     :aria-valuenow="score"
     :aria-valuetext="text"
     :aria-disabled="disabled"
-    :aria-readonly="readonly"
+    :aria-readonly="effectiveReadonly"
     :aria-invalid="form?.validateState.value === 'error' || undefined"
     :aria-describedby="form?.validateMessage.value ? form.errorId : undefined"
     @keydown="key"

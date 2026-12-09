@@ -60,50 +60,50 @@ const model = reactive({
       label-position="top"
       @submit.prevent
     >
-      <ZtFormItem label="方案名称" prop="name" :error="validation ? '该方案名称已存在' : undefined">
-        <ZtInput v-model="model.name" v-bind="state" clearable placeholder="请输入方案名称" />
+      <ZtFormItem v-bind="state" label="方案名称" prop="name" :error="validation ? '该方案名称已存在' : undefined">
+        <ZtInput v-model="model.name" clearable placeholder="请输入方案名称" />
       </ZtFormItem>
-      <ZtFormItem label="薪资基数" prop="amount">
-        <ZtInputNumber v-model="model.amount" v-bind="state" money :min="0" :step="500" />
+      <ZtFormItem v-bind="state" label="薪资基数" prop="amount">
+        <ZtInputNumber v-model="model.amount" money :min="0" :step="500" />
       </ZtFormItem>
-      <ZtFormItem label="适用部门" prop="department">
-        <ZtSelect v-model="model.department" v-bind="state" :options="departments" clearable />
+      <ZtFormItem v-bind="state" label="适用部门" prop="department">
+        <ZtSelect v-model="model.department" :options="departments" clearable />
       </ZtFormItem>
-      <ZtFormItem label="通知方式" prop="channels">
-        <ZtSelect v-model="model.channels" v-bind="state" :options="channels" multiple clearable />
+      <ZtFormItem v-bind="state" label="通知方式" prop="channels">
+        <ZtSelect v-model="model.channels" :options="channels" multiple clearable />
       </ZtFormItem>
-      <ZtFormItem label="生效日期" prop="date">
-        <ZtDatePicker v-model="model.date" v-bind="state" :status="validation ? 'warning' : 'primary'" clearable />
+      <ZtFormItem v-bind="state" label="生效日期" prop="date">
+        <ZtDatePicker v-model="model.date" :status="validation ? 'warning' : 'primary'" clearable />
       </ZtFormItem>
-      <ZtFormItem label="通知时间" prop="time">
-        <ZtTimePicker v-model="model.time" v-bind="state" :aria-readonly="state.readonly" clearable />
+      <ZtFormItem v-bind="state" label="通知时间" prop="time">
+        <ZtTimePicker v-model="model.time" :aria-readonly="state.readonly" clearable />
       </ZtFormItem>
-      <ZtFormItem label="结算截止时间" prop="deadline">
-        <ZtDateTimePicker v-model="model.deadline" v-bind="state" clearable />
+      <ZtFormItem v-bind="state" label="结算截止时间" prop="deadline">
+        <ZtDateTimePicker v-model="model.deadline" clearable />
       </ZtFormItem>
-      <ZtFormItem label="方案标签" prop="tags">
-        <ZtInputTag v-model="model.tags" v-bind="state" :placeholder="mode === '可编辑' ? '输入标签后回车' : ''" clearable />
+      <ZtFormItem v-bind="state" label="方案标签" prop="tags">
+        <ZtInputTag v-model="model.tags" :placeholder="mode === '可编辑' ? '输入标签后回车' : ''" clearable />
       </ZtFormItem>
-      <ZtFormItem label="标记颜色" prop="color">
-        <ZtColorPicker v-model="model.color" v-bind="state" />
+      <ZtFormItem v-bind="state" label="标记颜色" prop="color">
+        <ZtColorPicker v-model="model.color" />
       </ZtFormItem>
-      <ZtFormItem label="管理口令（示例）" prop="password">
-        <ZtPassword v-model="model.password" v-bind="state" :status="validation ? 'success' : 'default'" :show-toggle="mode === '可编辑'" />
+      <ZtFormItem v-bind="state" label="管理口令（示例）" prop="password">
+        <ZtPassword v-model="model.password" :status="validation ? 'success' : 'default'" :show-toggle="mode === '可编辑'" />
       </ZtFormItem>
-      <ZtFormItem label="结算周期" prop="cycle">
-        <ZtRadioGroup v-model="model.cycle" v-bind="state" aria-label="结算周期">
+      <ZtFormItem v-bind="state" label="结算周期" prop="cycle">
+        <ZtRadioGroup v-model="model.cycle" aria-label="结算周期">
           <ZtRadio label="monthly">按月</ZtRadio>
           <ZtRadio label="quarterly">按季度</ZtRadio>
         </ZtRadioGroup>
       </ZtFormItem>
-      <ZtFormItem label="核算依据" prop="sources">
-        <ZtCheckboxGroup v-model="model.sources" v-bind="state" aria-label="核算依据">
+      <ZtFormItem v-bind="state" label="核算依据" prop="sources">
+        <ZtCheckboxGroup v-model="model.sources" aria-label="核算依据">
           <ZtCheckbox value="attendance">出勤</ZtCheckbox>
           <ZtCheckbox value="performance">绩效</ZtCheckbox>
         </ZtCheckboxGroup>
       </ZtFormItem>
-      <ZtFormItem label="方案启用" prop="active">
-        <ZtSwitch v-model="model.active" v-bind="state" aria-label="方案启用" />
+      <ZtFormItem v-bind="state" label="方案启用" prop="active">
+        <ZtSwitch v-model="model.active" aria-label="方案启用" />
       </ZtFormItem>
     </ZtForm>
   </div>

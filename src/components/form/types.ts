@@ -45,6 +45,10 @@ export interface ZtFormProps {
 }
 
 export interface ZtFormItemProps {
+  /** 只读状态，内部支持 readonly 的控件自动继承。 */
+  readonly?: boolean
+  /** 禁用内部控件；父级 Form 禁用时仍保持禁用。 */
+  disabled?: boolean
   /** 字段标签位置，默认继承 Form。 */ labelPosition?: ZtFormLabelPosition
   label?: string
   prop?: ZtFormProp

@@ -58,7 +58,9 @@ const rules = computed(() => {
 })
 const isRequired = computed(() => props.required || rules.value.some(rule => rule.required))
 const size = useZtSize(props, () => form?.size.value)
-const disabled = computed(() => form?.disabled.value ?? false)
+const parentItem = inject(ztFormItemKey, undefined)
+const disabled = computed(() => Boolean(props.disabled || form?.disabled.value || parentItem?.disabled.value))
+const readonly = computed(() => Boolean(props.readonly || parentItem?.readonly?.value))
 const hasOwnShowMessage = computed(() => {
   const vnodeProps = instance?.vnode.props
   return Boolean(vnodeProps && ('showMessage' in vnodeProps || 'show-message' in vnodeProps))
@@ -227,6 +229,7 @@ const fieldContext: ZtFormFieldContext = {
   element,
   size,
   disabled,
+  readonly,
   validateState,
   validateMessage,
   validate,

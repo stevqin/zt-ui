@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { entryStatusStyle } from '../autocomplete/status';
 import { toRef, computed, inject, nextTick, ref, useAttrs, useId, watch } from 'vue';
 import { ZtInput } from '../input';
@@ -27,6 +28,7 @@ const props = withDefaults(defineProps<ZtTimePickerProps>(), {
   clearable: false,
   placeholder: '请选择时间',
 });
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'));
 const emit = defineEmits<{
   'update:modelValue': [value: ZtTimePickerValue];
@@ -109,7 +111,7 @@ function updatePopover(value: boolean) {
   setVisible(value);
 }
 function setVisible(value: boolean) {
-  if (value && (disabled.value || props.readonly)) return;
+  if (value && (disabled.value || effectiveReadonly.value)) return;
   if (value && !visible.value) reset();
   if (value !== visible.value) {
     visible.value = value;
@@ -139,10 +141,10 @@ function candidate(
     }
 }
 function blocked(index: number, value: number) {
-  return disabled.value || props.readonly || !candidate(index, value);
+  return disabled.value || effectiveReadonly.value || !candidate(index, value);
 }
 function choose(index: number, value: number) {
-  if (disabled.value || props.readonly) return;
+  if (disabled.value || effectiveReadonly.value) return;
   const next = candidate(index, value);
   if (!next) return;
   if (endpoint.value === 'start') start.value = next;
@@ -193,7 +195,7 @@ watch(visible, async (v) => {
   }
 });
 function commit(value: ZtTimePickerValue) {
-  if (disabled.value || props.readonly) return;
+  if (disabled.value || effectiveReadonly.value) return;
   emit('update:modelValue', value);
   emit('change', value);
   void nextTick(() => form?.validate('change'));
@@ -209,7 +211,7 @@ function confirm() {
     );
 }
 function clear() {
-  if (!display.value || disabled.value || props.readonly) return;
+  if (!display.value || disabled.value || effectiveReadonly.value) return;
   commit(null);
   emit('clear');
 }
@@ -224,7 +226,7 @@ function inputKey(e: KeyboardEvent) {
     );
   }
 }
-watch([disabled, () => props.readonly], ([off, read]) => {
+watch([disabled, () => effectiveReadonly.value], ([off, read]) => {
   if (off || read) close();
 });
 watch(
@@ -249,7 +251,7 @@ defineExpose({
   <div
     class="zt-time-picker zt-entry-status"
     :data-zt-field-status="status"
-    :class="{ 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': readonly, 'is-open': visible }"
+    :class="{ 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': effectiveReadonly, 'is-open': visible }"
     :style="
       entryStatusStyle(
         form?.validateState.value === 'error' ? 'danger' : status,
@@ -259,7 +261,7 @@ defineExpose({
     <ZtPopover
       :visible="visible"
       trigger="click"
-      :disabled="disabled || readonly"
+      :disabled="disabled || effectiveReadonly"
       :restore-focus="false"
       :show-arrow="false"
       placement="bottom-start"
@@ -281,7 +283,7 @@ defineExpose({
         @blur="focusout"
         ><template #suffix
           ><span v-if="clearable" class="zt-time-picker__clear-slot"><button
-            v-if="clearable && display && !disabled && !readonly"
+            v-if="clearable && display && !disabled && !effectiveReadonly"
             type="button"
             class="zt-time-picker__clear"
             aria-label="清空时间"
@@ -380,7 +382,7 @@ defineExpose({
             ><button
               type="button"
               data-action="confirm"
-              :disabled="!valid || disabled || readonly"
+              :disabled="!valid || disabled || effectiveReadonly"
               @click="confirm"
             >
               确定

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useZtSize } from '../config-provider/context'
 import { computed, inject, provide, toRef } from 'vue'
 import type { ZtCheckboxGroupProps, CheckboxGroupContext } from './types'
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<ZtCheckboxGroupProps>(), {
   max: Infinity,
   status: 'primary',
 })
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const formItem = inject(ztFormItemKey, undefined)
 const configSize = useZtSize(props, () => formItem?.size.value)
 const isDisabled = useZtControlDisabled(() => props.disabled)
@@ -28,7 +30,7 @@ const emit = defineEmits<{
 }>()
 
 function toggle(val: unknown) {
-  if (isDisabled.value || props.readonly) return
+  if (isDisabled.value || effectiveReadonly.value) return
   const arr = [...(props.modelValue ?? [])]
   const idx = arr.indexOf(val)
   if (idx === -1) {
@@ -46,7 +48,7 @@ function toggle(val: unknown) {
 provide<CheckboxGroupContext>(checkboxGroupKey, {
   modelValue: toRef(props, 'modelValue'),
   disabled: isDisabled,
-  readonly: computed(() => Boolean(props.readonly)),
+  readonly: effectiveReadonly,
   size: computed(() => configSize.value),
   status: computed(() => props.status),
   min: computed(() => props.min),

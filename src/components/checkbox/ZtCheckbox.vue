@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useZtSize } from '../config-provider/context'
 import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import type { ZtCheckboxProps } from './types'
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<ZtCheckboxProps>(), {
   border: false,
   checked: false,
 })
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 
 const emit = defineEmits<{
   'update:modelValue': [val: boolean]
@@ -35,7 +37,7 @@ watch(() => props.modelValue, value => {
 onMounted(() => {
   // In group mode with value, auto-register checked state on mount
   if (isGroup.value && props.value !== undefined && props.checked) {
-    if (!props.readonly && !group!.isChecked(props.value)) {
+    if (!effectiveReadonly.value && !group!.isChecked(props.value)) {
       group!.toggle(props.value)
     }
   }
@@ -49,7 +51,7 @@ const isChecked = computed(() => {
 })
 
 const isDisabled = useZtControlDisabled(() => props.disabled || group?.disabled.value || false)
-const isReadonly = computed(() => Boolean(props.readonly || group?.readonly?.value))
+const isReadonly = computed(() => Boolean(effectiveReadonly.value || group?.readonly?.value))
 
 const actualSize = useZtSize(props, () => group?.size.value ?? formItem?.size.value)
 const actualStatus = computed(() => group?.status.value ?? props.status)

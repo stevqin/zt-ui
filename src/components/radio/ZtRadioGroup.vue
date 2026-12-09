@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useZtSize } from '../config-provider/context'
 import { computed, provide, toRef, inject, useId } from 'vue'
 import type { ZtRadioGroupProps, RadioGroupContext } from './types'
@@ -16,6 +17,7 @@ const props = withDefaults(defineProps<ZtRadioGroupProps>(), {
   checkmark: false,
   checkboxStyle: false,
 })
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const formItem = inject(ztFormItemKey, undefined)
 const configSize = useZtSize(props, () => formItem?.size.value)
 const groupId = useId()
@@ -30,11 +32,11 @@ provide<RadioGroupContext>(radioGroupKey, {
   name: computed(() => props.name ?? `zt-radio-${groupId}`),
   modelValue: toRef(props, 'modelValue'),
   disabled: useZtControlDisabled(() => props.disabled),
-  readonly: computed(() => Boolean(props.readonly)),
+  readonly: effectiveReadonly,
   size: computed(() => configSize.value),
   status: computed(() => props.status),
   change(val) {
-    if (props.readonly) return
+    if (effectiveReadonly.value) return
     emit('update:modelValue', val)
     emit('change', val)
     void formItem?.validate('change')
@@ -51,7 +53,7 @@ provide<RadioGroupContext>(radioGroupKey, {
       { 'zt-radio-group--checkmark': checkmark && !checkboxStyle },
     ]"
     role="radiogroup"
-    :aria-readonly="readonly || undefined"
+    :aria-readonly="effectiveReadonly || undefined"
     v-bind="$attrs"
   >
     <slot />

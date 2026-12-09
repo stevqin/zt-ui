@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useFormControlAppearance } from '../form/useFormControlAppearance'
 import { toRef, computed, inject, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
 import { useZtSize } from '../config-provider/context'
@@ -7,6 +8,7 @@ import type { ZtInputOtpProps } from './types'
 import './input-otp.scss'
 defineOptions({name:'ZtInputOtp',inheritAttrs:false})
 const props=withDefaults(defineProps<ZtInputOtpProps>(),{underline:undefined,modelValue:'',length:6,integerOnly:true,mask:false,status:'default',disabled:false,readonly:false,separator:'',autocomplete:'one-time-code',autofocus:false})
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'))
 const emit=defineEmits<{
  'update:modelValue':[value:string]
@@ -46,19 +48,19 @@ function focus(index=characters.value.length){
  input.value?.setSelectionRange(offset(at),offset(at+1))
 }
 function blur(){input.value?.blur()}
-function clear(){if(disabled.value||props.readonly)return;commit('');emit('clear');void nextTick(()=>focus(0))}
+function clear(){if(disabled.value||effectiveReadonly.value)return;commit('');emit('clear');void nextTick(()=>focus(0))}
 function selectCursor(){if(!input.value)return;cursor.value=Math.min(Array.from(input.value.value.slice(0,input.value.selectionStart??0)).length,length.value-1)}
 function beforeInput(event:InputEvent){if(!event.isComposing&&event.inputType==='insertText'&&event.data&&!normalize(event.data).length)event.preventDefault()}
 function onInput(event:Event){
  if(composing.value||(event as InputEvent).isComposing)return
  const el=event.target as HTMLInputElement
- if(disabled.value||props.readonly){el.value=value.value;return}
+ if(disabled.value||effectiveReadonly.value){el.value=value.value;return}
  const position=normalize(el.value.slice(0,el.selectionStart??el.value.length)).length
  commit(el.value);el.value=value.value
  void nextTick(()=>focus(position))
 }
 function paste(event:ClipboardEvent){
- if(disabled.value||props.readonly)return
+ if(disabled.value||effectiveReadonly.value)return
  event.preventDefault()
  const text=normalize(event.clipboardData?.getData('text')??'').join('')
  if(!text)return
@@ -72,7 +74,7 @@ function keydown(event:KeyboardEvent){
  if(disabled.value||composing.value||event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return
  const moves:Record<string,number>={ArrowLeft:cursor.value-1,ArrowRight:cursor.value+1,Home:0,End:characters.value.length}
  if(event.key in moves){event.preventDefault();focus(moves[event.key]);return}
- if(props.readonly)return
+ if(effectiveReadonly.value)return
  if(event.key==='Backspace'||event.key==='Delete'){
   event.preventDefault()
   const start=Array.from(value.value.slice(0,input.value?.selectionStart??0)).length
@@ -87,8 +89,8 @@ onMounted(()=>{if(props.autofocus)focus()})
 defineExpose({focus,blur,clear,input})
 </script>
 <template>
- <div class="zt-input-otp" :class="[`zt-input-otp--${size}`,`zt-input-otp--${status}`,{'is-form-underline':underline,'is-disabled':disabled,'is-readonly':readonly},attrs.class]" :style="attrs.style" @pointerdown.prevent="focus()">
-  <input ref="input" v-bind="inputAttrs" class="zt-input-otp__native" :id="String(attrs.id??form?.inputId??'')||undefined" :value="value" :type="mask?'password':'text'" :inputmode="integerOnly?'numeric':'text'" :autocomplete="autocomplete" :name="typeof attrs.name==='string'?attrs.name:undefined" :disabled="disabled" :readonly="readonly" :aria-label="typeof attrs['aria-label']==='string'?attrs['aria-label']:(form?undefined:'一次性密码')" :aria-invalid="status==='danger'?'true':undefined" :aria-describedby="describedBy" :pattern="integerOnly?`[0-9]{${length}}`:undefined" :minlength="length" autocapitalize="off" spellcheck="false" @beforeinput="beforeInput" @input="onInput" @paste="paste" @keydown="keydown" @select="selectCursor" @focus="onFocus" @blur="onBlur" @compositionstart="composing=true" @compositionend="composing=false;onInput($event)" />
+ <div class="zt-input-otp" :class="[`zt-input-otp--${size}`,`zt-input-otp--${status}`,{'is-form-underline':underline,'is-disabled':disabled,'is-readonly':effectiveReadonly},attrs.class]" :style="attrs.style" @pointerdown.prevent="focus()">
+  <input ref="input" v-bind="inputAttrs" class="zt-input-otp__native" :id="String(attrs.id??form?.inputId??'')||undefined" :value="value" :type="mask?'password':'text'" :inputmode="integerOnly?'numeric':'text'" :autocomplete="autocomplete" :name="typeof attrs.name==='string'?attrs.name:undefined" :disabled="disabled" :readonly="effectiveReadonly" :aria-label="typeof attrs['aria-label']==='string'?attrs['aria-label']:(form?undefined:'一次性密码')" :aria-invalid="status==='danger'?'true':undefined" :aria-describedby="describedBy" :pattern="integerOnly?`[0-9]{${length}}`:undefined" :minlength="length" autocapitalize="off" spellcheck="false" @beforeinput="beforeInput" @input="onInput" @paste="paste" @keydown="keydown" @select="selectCursor" @focus="onFocus" @blur="onBlur" @compositionstart="composing=true" @compositionend="composing=false;onInput($event)" />
   <template v-for="(_,index) in length" :key="index"><span class="zt-input-otp__cell" :class="{'is-active':focused&&cursor===index,'is-filled':characters[index]}" aria-hidden="true" @pointerdown.stop.prevent="focus(index)">{{characters[index]?(mask?'•':characters[index]):''}}</span><span v-if="separator&&index+1===separatorAt&&index+1<length" class="zt-input-otp__separator" aria-hidden="true">{{separator}}</span></template>
  </div>
 </template>

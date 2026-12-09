@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useFormControlAppearance } from '../form/useFormControlAppearance';
 import { computed, getCurrentInstance, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, toRef, useAttrs, watch, type StyleValue } from 'vue'
 import { ZtMessage } from '@ztechjs/zt-alert'
@@ -20,6 +21,7 @@ const props = withDefaults(defineProps<ZtSelectBoxProps>(), {
   disabled: false, readonly: false, clearable: false, remote: false, debounce: 300, pageSize: 10,
   pageSizes: () => [10, 20, 50, 100, 200, 500], noDataText: '暂无匹配选项', remoteErrorText: '加载失败，请重新搜索',
 })
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'));
 const emit = defineEmits<{
   'update:modelValue': [value: ZtSelectValue[]]
@@ -41,7 +43,7 @@ provide(ztFormItemKey as symbol, undefined)
 const size = useZtSize(props, () => formItem?.size.value)
 const { style: providerStyle, theme } = useZtConfig()
 const disabled = computed(() => props.disabled || formItem?.disabled.value || false)
-const editable = computed(() => !disabled.value && !props.readonly)
+const editable = computed(() => !disabled.value && !effectiveReadonly.value)
 const canClear = computed(() => props.clearable && props.modelValue.length > 0 && editable.value)
 const controlElement = ref<HTMLElement>()
 const panel = ref<InstanceType<typeof SelectBoxPanel>>()
@@ -132,7 +134,7 @@ watch(remoteSearch.result, response => {
   }
 }, { flush: 'sync' })
 function open() {
-  if (disabled.value || props.readonly || visible.value) return
+  if (disabled.value || effectiveReadonly.value || visible.value) return
   keyword.value = ''
   page.value = 1
   // A nested overlay may be above the default dropdown layer.
@@ -161,7 +163,7 @@ function keepPopupFocus(event: MouseEvent) {
 }
 function toggle() { if (visible.value) close(); else open() }
 function commit(values: ZtSelectValue[], options: ZtSelectOption[] = []) {
-  if (disabled.value || props.readonly) return
+  if (disabled.value || effectiveReadonly.value) return
   draft.mergeOptions(options)
   emit('update:modelValue', values)
   emit('change', values)
@@ -239,8 +241,8 @@ defineExpose({ focus, blur, open, close, clear })
 </script>
 
 <template>
-  <div ref="controlElement" :data-zt-theme="theme" :class="['zt-select-box', `zt-select-box--${size}`, attrs.class, { 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': readonly && !disabled, 'is-open': visible, 'is-error': formItem?.validateState.value === 'error' }]" :style="[providerStyle, attrs.style as StyleValue, { width }]">
-    <button v-bind="Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style'))" :id="(attrs.id as string) ?? formItem?.inputId" ref="triggerElement" type="button" class="zt-select-box__trigger" role="combobox" aria-haspopup="dialog" :aria-expanded="visible" :aria-controls="visible ? popupId : undefined" :aria-invalid="formItem?.validateState.value === 'error' || undefined" :aria-describedby="describedBy" :disabled="disabled" :aria-readonly="readonly || undefined" :aria-disabled="disabled || undefined" @click="toggle" @keydown.down.prevent="open" @keydown.esc="handleEscape" @focus="emit('focus', $event)">
+  <div ref="controlElement" :data-zt-theme="theme" :class="['zt-select-box', `zt-select-box--${size}`, attrs.class, { 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': effectiveReadonly && !disabled, 'is-open': visible, 'is-error': formItem?.validateState.value === 'error' }]" :style="[providerStyle, attrs.style as StyleValue, { width }]">
+    <button v-bind="Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style'))" :id="(attrs.id as string) ?? formItem?.inputId" ref="triggerElement" type="button" class="zt-select-box__trigger" role="combobox" aria-haspopup="dialog" :aria-expanded="visible" :aria-controls="visible ? popupId : undefined" :aria-invalid="formItem?.validateState.value === 'error' || undefined" :aria-describedby="describedBy" :disabled="disabled" :aria-readonly="effectiveReadonly || undefined" :aria-disabled="disabled || undefined" @click="toggle" @keydown.down.prevent="open" @keydown.esc="handleEscape" @focus="emit('focus', $event)">
       <span class="zt-select-box__summary" :class="{ 'is-placeholder': !summary }" :title="summary || undefined">{{ summary || placeholder }}</span>
       <ZtIcon class="zt-select-box__arrow" name="checklist" :size="14" />
     </button>

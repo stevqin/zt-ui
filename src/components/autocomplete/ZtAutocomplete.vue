@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useFormControlAppearance } from '../form/useFormControlAppearance';
 import { entryStatusStyle } from '../autocomplete/status';
 import { toRef, computed, inject, ref, useId, watch, nextTick, useAttrs } from 'vue';
@@ -21,6 +22,7 @@ const props = withDefaults(defineProps<ZtAutocompleteProps>(), {
   readonly: false,
   placeholder: '请输入',
 });
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'));
 const emit = defineEmits<{
   'update:modelValue': [value: string];
@@ -48,7 +50,7 @@ const { items, loading, error, open, active, query, close, move } =
     () => props.debounce,
   );
 function search(value: string) {
-  if (!disabled.value && !props.readonly && !composing.value) query(value);
+  if (!disabled.value && !effectiveReadonly.value && !composing.value) query(value);
 }
 function update(value: string) {
   emit('update:modelValue', value);
@@ -60,7 +62,7 @@ function commitChange(value: string) {
   void form?.validate('change');
 }
 function select(option: ZtAutocompleteOption) {
-  if (option.disabled || disabled.value || props.readonly) return;
+  if (option.disabled || disabled.value || effectiveReadonly.value) return;
   emit('update:modelValue', option.value);
   commitChange(option.value);
   emit('select', option);
@@ -68,7 +70,7 @@ function select(option: ZtAutocompleteOption) {
   input.value?.focus();
 }
 function key(e: KeyboardEvent) {
-  if (composing.value || e.isComposing || disabled.value || props.readonly)
+  if (composing.value || e.isComposing || disabled.value || effectiveReadonly.value)
     return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
@@ -93,7 +95,7 @@ watch(disabled, (v) => {
   if (v) close();
 });
 watch(
-  () => props.readonly,
+  () => effectiveReadonly.value,
   (v) => {
     if (v) close();
   },
@@ -108,7 +110,7 @@ defineExpose({
   <div
     class="zt-entry zt-entry-status"
     :data-zt-field-status="status"
-    :class="{ 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': readonly }"
+    :class="{ 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': effectiveReadonly }"
     :style="
       entryStatusStyle(
         form?.validateState.value === 'error' ? 'danger' : status,
@@ -133,7 +135,7 @@ defineExpose({
         :model-value="modelValue"
         :size="size"
         :disabled="disabled"
-        :readonly="readonly"
+        :readonly="effectiveReadonly"
         :clearable="clearable"
         :placeholder="placeholder"
         role="combobox"

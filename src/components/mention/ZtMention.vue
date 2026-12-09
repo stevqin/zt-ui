@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useFormControlAppearance } from '../form/useFormControlAppearance';
 import { entryStatusStyle } from '../autocomplete/status';
 import {
@@ -34,6 +35,7 @@ const props = withDefaults(defineProps<ZtMentionProps>(), {
   rows: 3,
   placeholder: '输入 @ 提及',
 });
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'));
 const emit = defineEmits<{
   'update:modelValue': [value: string];
@@ -64,7 +66,7 @@ const { items, loading, error, open, active, query, close, move } =
     () => props.debounce,
   );
 function inspect() {
-  if (disabled.value || props.readonly || composing.value || !textarea.value)
+  if (disabled.value || effectiveReadonly.value || composing.value || !textarea.value)
     return;
   const el = textarea.value,
     head = el.value.slice(0, el.selectionStart);
@@ -95,7 +97,7 @@ function input() {
 async function select(option: ZtMentionOption) {
   const c = context.value,
     el = textarea.value;
-  if (!c || !el || option.disabled || disabled.value || props.readonly) return;
+  if (!c || !el || option.disabled || disabled.value || effectiveReadonly.value) return;
   const tail = el.value.slice(c.end),
     insert = c.prefix + option.value + (tail.startsWith(' ') ? '' : ' '),
     value = el.value.slice(0, c.start) + insert + tail;
@@ -108,7 +110,7 @@ async function select(option: ZtMentionOption) {
   el.setSelectionRange(c.start + insert.length, c.start + insert.length);
 }
 function key(e: KeyboardEvent) {
-  if (composing.value || e.isComposing || disabled.value || props.readonly)
+  if (composing.value || e.isComposing || disabled.value || effectiveReadonly.value)
     return;
   if (open.value && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
     e.preventDefault();
@@ -127,7 +129,7 @@ function blur() {
   void form?.validate('blur');
 }
 function clear() {
-  if (disabled.value || props.readonly) return;
+  if (disabled.value || effectiveReadonly.value) return;
   update('');
   close();
   emit('clear');
@@ -143,7 +145,7 @@ watch(disabled, (v) => {
   if (v) close();
 });
 watch(
-  () => props.readonly,
+  () => effectiveReadonly.value,
   (v) => {
     if (v) close();
   },
@@ -157,7 +159,7 @@ defineExpose({
   <div
     class="zt-entry zt-mention zt-entry-status"
     :data-zt-field-status="status"
-    :class="[`zt-mention--${size}`, { 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': readonly }, attrs.class]"
+    :class="[`zt-mention--${size}`, { 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': effectiveReadonly }, attrs.class]"
     :style="[
       attrs.style as CSSProperties,
       entryStatusStyle(
@@ -184,7 +186,7 @@ defineExpose({
         ref="textarea"
         :value="modelValue"
         :disabled="disabled"
-        :readonly="readonly"
+        :readonly="effectiveReadonly"
         :placeholder="placeholder"
         :rows="rows"
         role="combobox"
@@ -251,7 +253,7 @@ defineExpose({
         </div></template
       ></ZtPopover
     ><button
-      v-if="clearable && modelValue && !disabled && !readonly"
+      v-if="clearable && modelValue && !disabled && !effectiveReadonly"
       aria-label="清空内容"
       type="button"
       class="zt-mention__clear"

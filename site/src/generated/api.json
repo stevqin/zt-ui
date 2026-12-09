@@ -3846,8 +3846,8 @@
           },
           {
             "name": "ZtFormItemProps",
-            "type": "export interface ZtFormItemProps {\n  /** 字段标签位置，默认继承 Form。 */ labelPosition?: ZtFormLabelPosition\n  label?: string\n  prop?: ZtFormProp\n  required?: boolean\n  rules?: ZtFormRule | ZtFormRule[]\n  error?: string\n  showMessage?: boolean\n  /** 错误提示形式；FormItem 省略时继承 Form，默认 tooltip。 */\n  messageDisplay?: Exclude<ZtFormMessageDisplay, 'summary'>\n  labelWidth?: number | string | 'auto'\n  size?: ZtComponentSize\n}",
-            "description": "表单字段的输入参数结构，包含labelPosition、显示文字（label）、prop、required、rules。"
+            "type": "export interface ZtFormItemProps {\n  /** 只读状态，内部支持 readonly 的控件自动继承。 */\n  readonly?: boolean\n  /** 禁用内部控件；父级 Form 禁用时仍保持禁用。 */\n  disabled?: boolean\n  /** 字段标签位置，默认继承 Form。 */ labelPosition?: ZtFormLabelPosition\n  label?: string\n  prop?: ZtFormProp\n  required?: boolean\n  rules?: ZtFormRule | ZtFormRule[]\n  error?: string\n  showMessage?: boolean\n  /** 错误提示形式；FormItem 省略时继承 Form，默认 tooltip。 */\n  messageDisplay?: Exclude<ZtFormMessageDisplay, 'summary'>\n  labelWidth?: number | string | 'auto'\n  size?: ZtComponentSize\n}",
+            "description": "表单字段的输入参数结构，包含只读状态（readonly）、禁用状态（disabled）、labelPosition、显示文字（label）、prop。"
           },
           {
             "name": "ZtFormGroupProps",
@@ -3922,6 +3922,18 @@
       {
         "name": "ZtFormItem",
         "props": [
+          {
+            "name": "readonly",
+            "type": "boolean",
+            "required": false,
+            "description": "只读状态，内部支持 readonly 的控件自动继承。"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "description": "禁用内部控件；父级 Form 禁用时仍保持禁用。"
+          },
           {
             "name": "labelPosition",
             "type": "ZtFormLabelPosition",

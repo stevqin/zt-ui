@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useZtSize } from '../config-provider/context'
 import { computed, inject } from 'vue'
 import { ztFormItemKey } from '../form/context'
@@ -16,6 +17,7 @@ const props = withDefaults(defineProps<ZtSwitchProps>(), {
   activeValue: true,
   inactiveValue: false,
 })
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const formItem = inject(ztFormItemKey, undefined)
 const configSize = useZtSize(props, () => formItem?.size.value)
 const isDisabled = useZtControlDisabled(() => props.disabled)
@@ -33,7 +35,7 @@ const classes = computed(() => [
   `zt-switch--${props.status}`,
   isChecked.value && 'is-checked',
   isDisabled.value && 'is-disabled',
-  props.readonly && 'is-readonly',
+  effectiveReadonly.value && 'is-readonly',
   props.loading && 'is-loading',
   configSize.value !== 'default' && `zt-switch--${configSize.value}`,
 ])
@@ -44,7 +46,7 @@ const trackStyle = computed(() => {
 })
 
 function toggle() {
-  if (isDisabled.value || props.readonly || props.loading) return
+  if (isDisabled.value || effectiveReadonly.value || props.loading) return
   const next = isChecked.value ? props.inactiveValue : props.activeValue
   emit('update:modelValue', next)
   emit('change', next)
@@ -53,7 +55,7 @@ function toggle() {
 </script>
 
 <template>
-  <div :class="classes" :style="trackStyle" v-bind="$attrs" role="switch" :id="formItem?.inputId" :aria-checked="isChecked" :aria-disabled="isDisabled || loading" :aria-readonly="readonly || undefined" :aria-busy="loading" :tabindex="isDisabled || loading ? -1 : 0" @click="toggle" @keydown.space.prevent="toggle" @keydown.enter.prevent="toggle" @focusout="formItem?.validate('blur')">
+  <div :class="classes" :style="trackStyle" v-bind="$attrs" role="switch" :id="formItem?.inputId" :aria-checked="isChecked" :aria-disabled="isDisabled || loading" :aria-readonly="effectiveReadonly || undefined" :aria-busy="loading" :tabindex="isDisabled || loading ? -1 : 0" @click="toggle" @keydown.space.prevent="toggle" @keydown.enter.prevent="toggle" @focusout="formItem?.validate('blur')">
     <span v-if="inactiveText" class="zt-switch__label zt-switch__label--left" :class="{ 'is-active': !isChecked }">
       {{ inactiveText }}
     </span>

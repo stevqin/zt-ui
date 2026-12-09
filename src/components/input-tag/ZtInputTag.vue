@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useZtControlReadonly } from '../form/useControlReadonly'
 import { useFormControlAppearance } from '../form/useFormControlAppearance';
 import { entryStatusStyle } from '../autocomplete/status';
 import { toRef, computed, inject, ref, provide, useAttrs } from 'vue';
@@ -21,6 +22,7 @@ const props = withDefaults(defineProps<ZtInputTagProps>(), {
   clearable: false,
   placeholder: undefined,
 });
+const effectiveReadonly = useZtControlReadonly(() => props.readonly)
 const { underline } = useFormControlAppearance(toRef(props, 'underline'));
 const emit = defineEmits<{
   'update:modelValue': [value: string[]];
@@ -42,10 +44,10 @@ if (form)
     validate: (trigger) =>
       trigger === 'blur' ? form.validate(trigger) : Promise.resolve(true),
   });
-const editable = computed(() => !disabled.value && !props.readonly);
+const editable = computed(() => !disabled.value && !effectiveReadonly.value);
 const commitOnEnter = computed(() => props.commitOn === 'enter' || props.commitOn === 'both');
 const commitOnBlur = computed(() => props.commitOn === 'blur' || props.commitOn === 'both');
-const placeholderText = computed(() => (disabled.value || props.readonly) ? '' : props.placeholder ?? (
+const placeholderText = computed(() => (disabled.value || effectiveReadonly.value) ? '' : props.placeholder ?? (
   props.commitOn === 'blur' ? '输入后失焦添加'
     : props.commitOn === 'enter' ? '输入后按回车'
       : '输入后按回车或失焦添加'
@@ -120,7 +122,7 @@ function clear() {
         form?.validateState.value === 'error' ? 'danger' : status,
       )
     "
-    :class="[`zt-input-tag--${size}`, { 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': readonly }]"
+    :class="[`zt-input-tag--${size}`, { 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': effectiveReadonly }]"
     :aria-disabled="disabled"
   >
     <span v-for="(tag, i) in modelValue" :key="i" class="zt-input-tag__tag"
@@ -138,7 +140,7 @@ function clear() {
       v-model="draft"
       :size="size"
       :disabled="disabled"
-      :readonly="readonly"
+      :readonly="effectiveReadonly"
       :placeholder="placeholderText"
       @keydown="key"
       @paste="paste"
