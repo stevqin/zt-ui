@@ -1,0 +1,213 @@
+// State colors are independent of control geometry and inherit ConfigProvider tokens.
+:where(.zt-input, .zt-input-number, .zt-select, .zt-date-picker, .zt-time-picker,
+  .zt-input-tag, .zt-color-picker, .zt-entry, .zt-select-box, .zt-input-otp,
+  .zt-checkbox, .zt-radio, .zt-switch, .zt-rate) {
+  --zt-field-readonly-bg: var(--zt-surface-readonly,
+    color-mix(in srgb, var(--zt-surface, #fff) 86%, var(--zt-accent, #245edb)));
+  --zt-field-readonly-line: var(--zt-readonly-line,
+    color-mix(in srgb, var(--zt-line, #d4dae3) 62%, var(--zt-accent, #245edb)));
+  --zt-field-disabled-bg: color-mix(in srgb, var(--zt-surface-soft, #f5f7fa) 82%, var(--zt-line, #d4dae3));
+  --zt-field-disabled-ink: var(--zt-muted, #626262);
+  --zt-field-neutral-line: var(--zt-default-line, #dce2e9);
+  --zt-field-error-line: var(--zt-danger, #ef4444);
+  --zt-field-warning-line: var(--zt-warning, #f59e0b);
+  --zt-field-success-line: var(--zt-success, #22c55e);
+}
+
+// Each compound control names its own surface so nested controls and popups are unaffected.
+$fields: (
+  '.zt-input:where(:not(.zt-time-picker .zt-input, .zt-input-tag .zt-input, .zt-entry > .zt-popover__reference > .zt-input))': '> .zt-input__wrapper',
+  '.zt-input-number': '',
+  '.zt-select': '> .zt-select__control',
+  '.zt-date-picker': '',
+  '.zt-time-picker': '> .zt-popover__reference > .zt-input > .zt-input__wrapper',
+  '.zt-input-tag': '',
+  '.zt-color-picker': '> .zt-popover__reference > .zt-color-picker__trigger',
+  '.zt-entry:not(.zt-mention)': '> .zt-popover__reference > .zt-input > .zt-input__wrapper',
+  '.zt-mention': '> .zt-popover__reference > textarea',
+  '.zt-select-box': '> .zt-select-box__trigger',
+);
+
+@each $field, $surface in $fields {
+  #{$field} {
+    --zt-field-validation-line: initial;
+    --zt-field-validation-soft: initial;
+
+    &.is-disabled {
+      opacity: 1;
+      color: var(--zt-field-disabled-ink);
+      cursor: not-allowed;
+    }
+
+    &.is-readonly:not(.is-disabled) :where(input, textarea) { cursor: text; }
+    &.is-disabled :where(input, textarea):disabled {
+      color: var(--zt-field-disabled-ink);
+      -webkit-text-fill-color: var(--zt-field-disabled-ink);
+      opacity: 1;
+    }
+
+    &.is-form-underline:where(:not(
+      .zt-input--error, .zt-input--warning, .zt-input--success,
+      .zt-date-picker--status-error, .zt-date-picker--status-warning, .zt-date-picker--status-success,
+      [data-zt-field-status='danger'], [data-zt-field-status='warning'], [data-zt-field-status='success']
+    )):not(.is-readonly, .is-disabled, :focus-within, .is-open):hover #{$surface} {
+      border-bottom-color: var(--zt-accent-line, #bfd2ff);
+    }
+
+    &:not(.is-form-underline, .is-readonly, .is-disabled):hover #{$surface} {
+      border-color: var(--zt-field-validation-line, var(--zt-accent-line, #bfd2ff));
+    }
+
+    &:not(.is-form-underline, .is-disabled):is(:focus-within, .is-open) #{$surface} {
+      border-color: var(--zt-field-validation-line, var(--zt-accent, #245edb));
+      box-shadow: 0 0 0 var(--zt-focus-ring-width, 0px) var(--zt-field-validation-soft, var(--zt-accent-soft, #f0f5ff));
+    }
+
+    &.is-readonly:not(.is-disabled) #{$surface} {
+      background-color: var(--zt-field-readonly-bg);
+    }
+
+    &.is-readonly.is-form-underline:not(.is-disabled) #{$surface} {
+      background-color: var(--zt-underline-readonly-bg, var(--zt-field-readonly-bg));
+    }
+
+    &.is-readonly:not(.is-form-underline, .is-disabled) #{$surface} {
+      border-color: var(--zt-field-validation-line, var(--zt-field-readonly-line));
+      box-shadow: none;
+      cursor: default;
+    }
+
+    &.is-readonly:not(.is-form-underline, .is-disabled):focus-within #{$surface} {
+      border-color: var(--zt-field-validation-line, var(--zt-field-disabled-ink));
+    }
+
+    &.is-disabled:not(.is-form-underline) #{$surface} {
+      background-color: var(--zt-field-disabled-bg);
+      border-color: var(--zt-field-validation-line, var(--zt-field-neutral-line));
+      color: var(--zt-field-disabled-ink);
+      opacity: 1;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    &:is(.zt-input--error, .zt-date-picker--status-error, [data-zt-field-status='danger'], .is-error) {
+      --zt-field-validation-line: var(--zt-field-error-line);
+      --zt-field-validation-soft: var(--zt-danger-soft, #fef2f2);
+    }
+    &:is(.zt-input--warning, .zt-date-picker--status-warning, [data-zt-field-status='warning']) {
+      --zt-field-validation-line: var(--zt-field-warning-line);
+      --zt-field-validation-soft: var(--zt-warning-soft, #fffbeb);
+    }
+    &:is(.zt-input--success, .zt-date-picker--status-success, [data-zt-field-status='success']) {
+      --zt-field-validation-line: var(--zt-field-success-line);
+      --zt-field-validation-soft: var(--zt-success-soft, #f0fdf4);
+    }
+
+    &:is(.zt-input--error, .zt-input--warning, .zt-input--success,
+      .zt-date-picker--status-error, .zt-date-picker--status-warning, .zt-date-picker--status-success,
+      [data-zt-field-status='danger'], [data-zt-field-status='warning'], [data-zt-field-status='success'], .is-error
+    ):not(.is-form-underline) #{$surface} {
+      border-color: var(--zt-field-validation-line);
+    }
+  }
+
+  @each $state, $tone, $line in (success success #22c55e, error danger #ef4444) {
+    .zt-form-item.is-#{$state} #{$field} {
+      --zt-field-validation-line: var(--zt-field-#{$state}-line);
+      --zt-field-validation-soft: var(--zt-#{$tone}-soft);
+      &:not(.is-form-underline) #{$surface} {
+        border-color: var(--zt-field-validation-line);
+      }
+      &.is-form-underline:hover #{$surface} {
+        border-bottom-color: $line;
+      }
+    }
+  }
+}
+
+// TimePicker's internal input is always native readonly; the picker owns its visible state.
+.zt-time-picker:not(.is-form-underline, .is-readonly, .is-disabled)
+  > .zt-popover__reference > .zt-input > .zt-input__wrapper {
+  background-color: var(--zt-surface, #fff);
+}
+
+.zt-input-number.is-readonly > .zt-input-number__control,
+.zt-select.is-readonly > .zt-select__control > .zt-select__caret,
+.zt-select-box.is-readonly .zt-select-box__arrow,
+.zt-time-picker.is-readonly .zt-time-picker__icon {
+  visibility: hidden;
+}
+
+:is(.zt-select, .zt-input-tag).is-disabled :is(.zt-select__tag, .zt-input-tag__tag) {
+  background: var(--zt-field-disabled-bg);
+  color: var(--zt-field-disabled-ink);
+}
+
+.zt-input-otp:is(.is-readonly, .is-disabled) { opacity: 1; }
+.zt-input-otp.is-readonly:not(.is-form-underline) > .zt-input-otp__cell {
+  background: var(--zt-field-readonly-bg);
+}
+.zt-input-otp.is-disabled > .zt-input-otp__cell { color: var(--zt-field-disabled-ink); }
+.zt-input-otp.is-disabled:not(.is-form-underline) > .zt-input-otp__cell {
+  background: var(--zt-field-disabled-bg);
+}
+
+:is(.zt-checkbox, .zt-radio, .zt-switch).is-readonly:not(.is-disabled) { cursor: default; }
+:is(.zt-checkbox, .zt-radio, .zt-switch).is-disabled {
+  cursor: not-allowed;
+  color: var(--zt-field-disabled-ink);
+  opacity: 1;
+}
+
+:is(.zt-checkbox, .zt-radio).is-readonly:not(.is-disabled):not(.is-checked, .is-indeterminate)
+  :is(.zt-checkbox__inner, .zt-radio__inner) {
+  background: var(--zt-field-readonly-bg);
+  border-color: var(--zt-field-neutral-line);
+}
+
+:is(.zt-checkbox, .zt-radio).is-disabled:not(.is-checked, .is-indeterminate)
+  :is(.zt-checkbox__inner, .zt-radio__inner) {
+  background: var(--zt-field-disabled-bg);
+}
+
+:is(.zt-checkbox, .zt-radio).is-disabled:is(.is-checked, .is-indeterminate)
+  :is(.zt-checkbox__inner, .zt-radio__inner),
+.zt-switch.is-disabled.is-checked .zt-switch__track {
+  filter: saturate(.25);
+}
+
+.zt-switch.is-disabled:not(.is-checked) .zt-switch__track {
+  background: var(--zt-field-disabled-bg);
+}
+
+.zt-select.is-readonly :is(.zt-select__input, .zt-select__tag-label) { cursor: text; user-select: text; }
+.zt-select.is-readonly .zt-select__tag-label { pointer-events: auto; }
+
+@each $state in error, success {
+  .zt-form-item.is-#{$state} :is(.zt-checkbox, .zt-radio, .zt-switch)
+    :is(.zt-checkbox__inner, .zt-radio__inner, .zt-switch__track) {
+    box-shadow: inset 0 0 0 1px var(--zt-field-#{$state}-line);
+  }
+}
+
+.zt-rate.is-readonly { cursor: default; }
+.zt-rate.is-disabled { color: var(--zt-field-disabled-ink); cursor: not-allowed; }
+.zt-rate.is-disabled .zt-rate__filled { filter: saturate(.25); }
+
+// The lock sits by top-aligned labels so horizontal label widths stay unchanged.
+// Match the direct field root, not internal native readonly picker inputs.
+.zt-form-item.is-label-top:has(
+  > .zt-form-item__content > .is-readonly:not(.is-disabled),
+  > .zt-form-item__content > :is(.zt-checkbox-group, .zt-radio-group) > .is-readonly:not(.is-disabled)
+) {
+  > .zt-form-item__label > .zt-form-item__label-text::after,
+  > .zt-form-item__heading > .zt-form-item__label > .zt-form-item__label-text::after {
+    content: '';
+    flex: 0 0 13px;
+    width: 13px;
+    height: 13px;
+    margin-inline-start: 5px;
+    background-color: var(--zt-accent-ink, #244c9e);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}

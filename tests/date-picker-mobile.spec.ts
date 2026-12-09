@@ -77,9 +77,11 @@ describe('mobile date picker', () => {
   it('preserves datetime edits until confirmation', async () => {
     const wrapper = await open(ZtDateTimePicker, { range: false, modelValue: '2024-01-15 09:00:00' })
     await click('[data-date="2024-01-20"]')
-    const time = document.querySelector<HTMLInputElement>('[aria-label="时间"]')!
-    time.value = '10:15:30'; time.dispatchEvent(new Event('input', { bubbles: true }))
-    await nextTick()
+    await click('[aria-label="时间"]')
+    await click('.zt-time-picker__panel [data-unit="hour"] [data-value="10"]')
+    await click('.zt-time-picker__panel [data-unit="minute"] [data-value="15"]')
+    await click('.zt-time-picker__panel [data-unit="second"] [data-value="30"]')
+    await click('.zt-time-picker__panel [data-action="confirm"]')
     expect(wrapper.emitted('change')).toBeUndefined()
     await click('[data-action="confirm"]')
     expect(wrapper.emitted('change')).toEqual([['2024-01-20 10:15:30']])

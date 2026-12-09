@@ -710,7 +710,7 @@ export const pagesA: DocPage[] = [
       {
         "id": "modes",
         "title": "双栏工作台与横向菜单",
-        "description": "共享四级菜单数据，演示模块、业务分类、分析主题与功能页面的逐层导航；双栏默认展开深层分支，横向点击逐级展开浮层，二者独立显示完整选中路径。",
+        "description": "双栏收展时保持一级栏位置和尺寸，右侧工作区随二级栏移动。折叠后点击模块可查看分组浮层。横向菜单独立演示多级导航。",
         "file": "src/examples/menu/Modes.vue",
         "wide": true
       },

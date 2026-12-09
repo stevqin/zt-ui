@@ -5,6 +5,7 @@ import type { ZtMenuItem, ZtMenuProps } from './types'
 import { menuKey } from './context'
 import ZtMenuNode from './ZtMenuNode.vue'
 import ZtMenuHorizontal from './ZtMenuHorizontal.vue'
+import ZtIcon from '../icon/ZtIcon.vue'
 import { useMenuRouter } from './useMenuRouter'
 import './menu.scss'
 import { menuDimensions } from './dimensions'
@@ -27,9 +28,14 @@ const emit=defineEmits<{
 const size=useZtSize(props)
 const dimensions=computed(()=>menuDimensions[size.value])
 const widthOffset=computed(()=>dimensions.value.width-menuDimensions.default.width)
-const rail=computed(()=>Math.max(dimensions.value.rail,(props.railWidth??68)+dimensions.value.rail-68))
+const collapsedWidth = computed(() => (props.collapsedWidth ?? 56) + dimensions.value.collapsed - 56)
+const rail = computed(() => {
+ const railOffset = dimensions.value.rail - menuDimensions.default.rail
+ return Math.max(dimensions.value.rail, (props.railWidth ?? menuDimensions.default.rail) + railOffset, collapsedWidth.value)
+})
 const root=ref<HTMLElement>()
 const popup=ref<HTMLElement>()
+const content=ref<HTMLElement>()
 const popupId=useId()
 const popupKey=ref<string>()
 const popupPosition=ref({left:'0px',top:'0px',width:'260px',maxHeight:'400px'})
@@ -59,10 +65,22 @@ onMounted(()=>{document.addEventListener('pointerdown',outside);document.addEven
 onBeforeUnmount(()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape,true);window.removeEventListener('scroll',scroll,true);window.removeEventListener('resize',positionPopup)})
 const folded=ref(props.collapsed)
 watch(()=>props.collapsed,value=>folded.value=value)
-function collapse(value=!folded.value){closePopup();folded.value=value;emit('update:collapsed',value);emit('collapse-change',value)}
+function collapse(value=!folded.value){folded.value=value;emit('update:collapsed',value);emit('collapse-change',value)}
 const localWidth=ref(props.width)
 watch(()=>props.width,value=>localWidth.value=value)
-const widthStyle=computed(()=>props.mode==='horizontal' ? undefined : folded.value ? `${Math.max(props.mode==='double'?60:48,(props.collapsedWidth??56)+dimensions.value.collapsed-56)}px` : typeof localWidth.value==='number' ? `${Math.max(120,localWidth.value+widthOffset.value)}px` : localWidth.value ? `calc(${localWidth.value} + ${widthOffset.value}px)` : (props.mode==='double'?`${dimensions.value.width}px`:undefined))
+const widthStyle = computed(() => {
+ if (props.mode === 'horizontal') return
+ if (folded.value) return `${props.mode === 'double' ? rail.value : Math.max(48, collapsedWidth.value)}px`
+
+ const defaultWidth = props.mode === 'double' ? dimensions.value.width : undefined
+ const minimum = props.mode === 'double' ? Math.max(120, rail.value) : 120
+ if (typeof localWidth.value === 'number') return `${Math.max(minimum, localWidth.value + widthOffset.value)}px`
+ if (localWidth.value) {
+  const width = `calc(${localWidth.value} + ${widthOffset.value}px)`
+  return props.mode === 'double' ? `max(${rail.value}px, ${width})` : width
+ }
+ if (defaultWidth !== undefined) return `${Math.max(rail.value, defaultWidth)}px`
+})
 const selected=ref(props.modelValue)
 watch(()=>props.modelValue,value=>selected.value=value)
 const localExpanded=ref([...props.defaultExpandedKeys])
@@ -77,20 +95,45 @@ const localActive=ref(props.activeKey)
 watch(()=>props.activeKey,value=>localActive.value=value)
 watch(()=>props.modelValue,value=>{const category=categories.value.find(item=>!item.disabled&&contains(item,value));if(category){localActive.value=category.key;if(props.mode==='double'&&props.activeKey!==undefined&&props.activeKey!==category.key)emit('update:activeKey',category.key)}})
 const activeCategory=computed(()=>categories.value.find(item=>!item.disabled&&item.key===(props.activeKey??localActive.value))??categories.value.find(item=>!item.disabled&&contains(item,selected.value))??categories.value.find(item=>!item.disabled))
+const popupCategory = computed(() => props.mode === 'double'
+ ? categories.value.find(item => item.key === popupKey.value && !item.disabled && item.children?.length)
+ : activeCategory.value)
 watch(size,()=>{if(popupKey.value)void nextTick(positionPopup)})
-watch([folded,()=>props.mode,()=>props.disabled],()=>closePopup())
-watch(activeCategory,category=>{if(popupKey.value&&(!category||category.key!==popupKey.value||category.disabled))closePopup()})
+watch(folded, value => {
+ if (props.mode === 'double' && value && content.value?.contains(document.activeElement)) {
+  root.value?.querySelector<HTMLElement>('[data-category][aria-current]')?.focus({ preventScroll: true })
+ }
+ closePopup(Boolean(popup.value?.contains(document.activeElement)))
+})
+watch([()=>props.mode,()=>props.disabled],()=>closePopup())
+watch(popupCategory, category => {
+ if (popupKey.value && (!category || category.key !== popupKey.value)) closePopup()
+})
 const menuItems=computed(()=>props.mode==='double' ? activeCategory.value?.children??[] : props.items)
 function categoryClick(item:ZtMenuItem,event:MouseEvent){
  if(props.disabled||item.disabled)return
  if(routing.href(item)&&(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))return
- localActive.value=item.key;emit('update:activeKey',item.key);emit('active-change',item.key)
- if(item.children?.length){
-  if(folded.value){
-   if(popupKey.value===item.key){closePopup();return}
-   popupKey.value=item.key;positionPopup();void nextTick(positionPopup)
+
+ if (folded.value && item.children?.length) {
+  if (popupKey.value === item.key) closePopup()
+  else {
+   popupKey.value = item.key
+   positionPopup()
+   void nextTick(positionPopup)
   }
- }else activate(item,event)
+  return
+ }
+
+ changeCategory(item.key)
+ if (!item.children?.length) void activate(item,event)
+}
+function changeCategory(key: string) {
+ localActive.value = key
+ emit('update:activeKey', key)
+ emit('active-change', key)
+}
+function deactivateContent(element: Element) {
+ element.setAttribute('inert', '')
 }
 function categoryKey(event:KeyboardEvent){
  const rows=[...root.value?.querySelectorAll<HTMLElement>('[data-category]:not([aria-disabled="true"])')??[]]
@@ -116,7 +159,7 @@ function resizeKey(event:KeyboardEvent){if(props.disabled)return;const current=r
 const entries=computed(()=>{
  const all:{item:ZtMenuItem;parent?:string;disabled:boolean;visible:boolean}[]=[]
  function visit(items:ZtMenuItem[],parent?:string,disabled=false,visible=true){for(const item of items){const blocked=disabled||Boolean(item.disabled);if(item.type==='group'){visit(item.children??[],parent,blocked,visible);continue}all.push({item,parent,disabled:blocked,visible});visit(item.children??[],item.key,blocked,visible&&(!folded.value||Boolean(popupKey.value)||props.mode==='double')&&expanded.value.includes(item.key))}}
- visit(folded.value&&popupKey.value ? activeCategory.value?.children??[] : menuItems.value,undefined,props.disabled);return all
+ visit(folded.value&&popupKey.value ? popupCategory.value?.children??[] : menuItems.value,undefined,props.disabled);return all
 })
 const visible=computed(()=>entries.value.filter(entry=>entry.visible&&!entry.disabled))
 const tabKey=computed(()=>visible.value.find(e=>e.item.key===focused.value)?.item.key??visible.value.find(e=>e.item.key===selected.value)?.item.key??visible.value[0]?.item.key)
@@ -145,7 +188,12 @@ async function activate(item:ZtMenuItem,event:MouseEvent){
   if(event.defaultPrevented)return
   event.preventDefault()
   try{if(!routing.router.value)throw new Error('ZtMenu router 模式需要先安装 Vue Router');await routing.router.value.push(routing.target(item));routing.sync()}catch(error){emit('route-error',error,item)}
- }else{selected.value=item.key;emit('update:modelValue',item.key);emit('select',item.key,item,event)}
+ }else{
+  if (props.mode === 'double' && popupCategory.value && popupCategory.value.key !== activeCategory.value?.key) {
+   changeCategory(popupCategory.value.key)
+  }
+  selected.value=item.key;emit('update:modelValue',item.key);emit('select',item.key,item,event)
+ }
  if(popupKey.value)closePopup(true)
 }
 provide(menuKey,{href:routing.href,popupKey,popupId,collapsed:computed(()=>folded.value&&props.mode==='vertical'),selected:computed(()=>selected.value),expanded,tabKey,focused,disabled:computed(()=>props.disabled),activate,toggle})
@@ -176,18 +224,33 @@ function keydown(event:KeyboardEvent){
      <component v-if="item.icon" :is="item.icon" class="zt-menu__icon" aria-hidden="true" /><span v-else class="zt-menu__module-icon" aria-hidden="true">{{item.label.slice(0,1)}}</span><span>{{item.label}}</span>
     </component></li>
    </ul>
-   <div v-if="mode!=='double'||!folded" class="zt-menu__content">
-    <div v-if="mode==='double'" class="zt-menu__module-title" :title="activeCategory?.label">{{activeCategory?.label??'暂无菜单'}}</div>
-    <ul class="zt-menu__list" role="menu" :aria-label="ariaLabel" aria-orientation="vertical"><ZtMenuNode v-for="item in menuItems" :key="item.key" :item="item" /></ul>
-    <p v-if="mode==='double'&&!menuItems.length" class="zt-menu__empty">此模块没有子菜单</p>
-   </div>
+   <Transition name="zt-menu-secondary" @before-leave="deactivateContent">
+    <div v-if="mode!=='double'||!folded" ref="content" class="zt-menu__content">
+     <div v-if="mode==='double'" class="zt-menu__module-title" :title="activeCategory?.label">{{activeCategory?.label??'暂无菜单'}}</div>
+     <ul class="zt-menu__list" role="menu" :aria-label="ariaLabel" aria-orientation="vertical"><ZtMenuNode v-for="item in menuItems" :key="item.key" :item="item" /></ul>
+     <p v-if="mode==='double'&&!menuItems.length" class="zt-menu__empty">此模块没有子菜单</p>
+    </div>
+   </Transition>
   </div>
-  <button v-if="collapsible&&mode!=='horizontal'" type="button" class="zt-menu__collapse" :disabled="disabled" :aria-label="folded?'展开菜单':'折叠菜单'" :aria-expanded="!folded" @click="collapse()"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path :d="folded?'m8 5 5 5-5 5':'m12 5-5 5 5 5'" /></svg><span v-if="!folded">收起导航</span></button>
+  <div v-if="collapsible && mode === 'double'" class="zt-menu__footer">
+   <button
+    type="button"
+    class="zt-menu__collapse"
+    :disabled="disabled"
+    :aria-label="folded ? '展开菜单' : '折叠菜单'"
+    :title="folded ? '展开菜单' : '折叠菜单'"
+    :aria-expanded="!folded"
+    @click="collapse()"
+   >
+    <ZtIcon name="chevron-left" :size="18" class="zt-menu__collapse-icon" />
+   </button>
+  </div>
+  <button v-else-if="collapsible && mode === 'vertical'" type="button" class="zt-menu__collapse" :disabled="disabled" :aria-label="folded?'展开菜单':'折叠菜单'" :aria-expanded="!folded" @click="collapse()"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path :d="folded?'m8 5 5 5-5 5':'m12 5-5 5 5 5'" /></svg><span v-if="!folded">收起导航</span></button>
   <div v-if="resizable&&!folded&&mode!=='horizontal'" class="zt-menu__resize" role="separator" aria-label="调整菜单宽度" aria-orientation="vertical" :aria-valuemin="widthMin" :aria-valuemax="widthMax" :aria-valuenow="typeof localWidth==='number'?Math.max(120,localWidth+widthOffset):Math.round(root?.getBoundingClientRect().width??240)" :tabindex="disabled?-1:0" @pointerdown="resizeDown" @pointermove="resizeMove" @pointerup="resizeEnd" @pointercancel="resizeEnd" @lostpointercapture="resizeEnd" @keydown="resizeKey" />
   <Teleport to="body">
-   <div v-if="popupKey&&folded&&mode!=='horizontal'" :id="popupId" ref="popup" class="zt-menu zt-menu__flyout" :class="[`zt-menu--${size}`,`zt-menu--status-${status}`]" :style="[providerStyle,popupPosition,{zIndex:flyout.popupStyle.value.zIndex}]" @keydown="keydown" @focusout="focusOut">
-    <div class="zt-menu__module-title" :title="activeCategory?.label">{{activeCategory?.label}}</div>
-    <ul role="menu" :aria-label="`${activeCategory?.label}子菜单`"><ZtMenuNode v-for="item in activeCategory?.children" :key="item.key" :item="item" flyout /></ul>
+   <div v-if="popupKey&&folded&&mode!=='horizontal'" :id="popupId" ref="popup" class="zt-menu zt-menu__flyout" :class="[`zt-menu--${size}`,`zt-menu--status-${status}`,{'zt-menu__flyout--double':mode==='double'}]" :style="[providerStyle,popupPosition,{zIndex:flyout.popupStyle.value.zIndex}]" @keydown="keydown" @focusout="focusOut">
+    <div class="zt-menu__module-title" :title="popupCategory?.label">{{popupCategory?.label}}</div>
+    <ul role="menu" :aria-label="`${popupCategory?.label}子菜单`"><ZtMenuNode v-for="item in popupCategory?.children" :key="item.key" :item="item" flyout /></ul>
    </div>
   </Teleport>
  </div>

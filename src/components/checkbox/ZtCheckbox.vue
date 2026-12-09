@@ -35,7 +35,7 @@ watch(() => props.modelValue, value => {
 onMounted(() => {
   // In group mode with value, auto-register checked state on mount
   if (isGroup.value && props.value !== undefined && props.checked) {
-    if (!group!.isChecked(props.value)) {
+    if (!props.readonly && !group!.isChecked(props.value)) {
       group!.toggle(props.value)
     }
   }
@@ -49,6 +49,7 @@ const isChecked = computed(() => {
 })
 
 const isDisabled = useZtControlDisabled(() => props.disabled || group?.disabled.value || false)
+const isReadonly = computed(() => Boolean(props.readonly || group?.readonly?.value))
 
 const actualSize = useZtSize(props, () => group?.size.value ?? formItem?.size.value)
 const actualStatus = computed(() => group?.status.value ?? props.status)
@@ -58,6 +59,7 @@ const classes = computed(() => [
   `zt-checkbox--${actualStatus.value}`,
   isChecked.value && 'is-checked',
   isDisabled.value && 'is-disabled',
+  isReadonly.value && 'is-readonly',
   props.indeterminate && 'is-indeterminate',
   props.border && 'is-bordered',
   group?.segmented.value && 'is-segmented',
@@ -66,7 +68,7 @@ const classes = computed(() => [
 
 async function handleChange(event: Event) {
   const input = event.target as HTMLInputElement
-  if (!isDisabled.value) {
+  if (!isDisabled.value && !isReadonly.value) {
     if (isGroup.value) {
       group!.toggle(props.value)
     } else {
@@ -84,13 +86,19 @@ async function handleChange(event: Event) {
   input.checked = isChecked.value
   input.indeterminate = props.indeterminate
 }
+function preventReadonlyChange(event: MouseEvent | KeyboardEvent) {
+  if (!isReadonly.value) return
+  if (event.type === 'click' || (event as KeyboardEvent).key === ' ') {
+    event.preventDefault()
+  }
+}
 </script>
 
 <template>
   <label :class="classes" v-bind="$attrs">
     <span class="zt-checkbox__input">
       <span class="zt-checkbox__inner" />
-      <input type="checkbox" :aria-hidden="$attrs.role === 'checkbox' ? true : undefined" :checked="isChecked" :indeterminate="indeterminate" :disabled="isDisabled" :name="name" :tabindex="$attrs.role === 'checkbox' ? -1 : undefined" @change="handleChange" />
+      <input type="checkbox" :aria-hidden="$attrs.role === 'checkbox' ? true : undefined" :checked="isChecked" :indeterminate="indeterminate" :disabled="isDisabled" :aria-readonly="isReadonly || undefined" :name="name" :tabindex="$attrs.role === 'checkbox' ? -1 : undefined" @click="preventReadonlyChange" @keydown="preventReadonlyChange" @change="handleChange" />
     </span>
     <span v-if="$slots.default || label" class="zt-checkbox__label">
       <slot>{{ label }}</slot>

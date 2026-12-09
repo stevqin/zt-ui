@@ -115,7 +115,7 @@ describe('date and time Form underline boundaries', () => {
     await w.setProps({ underline: true })
     expect(snapshot()).toEqual(before)
     expect(popup.querySelector('.is-form-underline')).toBeNull()
-    if (component === ZtDateTimePicker) expect(getComputedStyle(popup.querySelector('input')!).borderTopWidth).toBe('1px')
+    if (component === ZtDateTimePicker) expect(getComputedStyle(popup.querySelector('.zt-input__wrapper')!).borderTopWidth).toBe('1px')
   })
 
   it.each(controls)('%s supports keyboard opening, Escape and clear', async (_, component, _root, _surface, panel) => {

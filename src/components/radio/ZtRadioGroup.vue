@@ -30,9 +30,11 @@ provide<RadioGroupContext>(radioGroupKey, {
   name: computed(() => props.name ?? `zt-radio-${groupId}`),
   modelValue: toRef(props, 'modelValue'),
   disabled: useZtControlDisabled(() => props.disabled),
+  readonly: computed(() => Boolean(props.readonly)),
   size: computed(() => configSize.value),
   status: computed(() => props.status),
   change(val) {
+    if (props.readonly) return
     emit('update:modelValue', val)
     emit('change', val)
     void formItem?.validate('change')
@@ -49,6 +51,7 @@ provide<RadioGroupContext>(radioGroupKey, {
       { 'zt-radio-group--checkmark': checkmark && !checkboxStyle },
     ]"
     role="radiogroup"
+    :aria-readonly="readonly || undefined"
     v-bind="$attrs"
   >
     <slot />

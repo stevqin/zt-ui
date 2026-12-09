@@ -206,15 +206,7 @@
     }
   }
 
-  &.is-error .zt-input__wrapper,
-  &.is-error .zt-input-number,
-  &.is-error .zt-select__control { border-color: #ef4444; }
-  &.is-error .zt-input:focus-within .zt-input__wrapper,
-  &.is-error .zt-input-number:focus-within,
-  &.is-error .zt-select:focus-within .zt-select__control { border-color: #ef4444; box-shadow: 0 0 0 calc(var(--zt-focus-ring-width, 0px) * 1.5) rgba(239, 68, 68, .12); }
-  &.is-success .zt-input__wrapper,
-  &.is-success .zt-input-number,
-  &.is-success .zt-select__control { border-color: #22c55e; }
+
 
   &--mini { --zt-form-control-height: 26px; }
   &--small { --zt-form-control-height: 30px; }
@@ -311,16 +303,7 @@
   > span { min-width: 0; overflow-wrap: anywhere; }
   &.is-below { flex: 0 0 100%; margin-top: 7px; }
 }
-.zt-form-item.is-message-label {
-  &.is-error .zt-input__wrapper, &.is-error .zt-input-number, &.is-error .zt-select__control {
-    border-color: color-mix(in srgb, var(--zt-danger-ink, #b91c1c) 42%, var(--zt-border, #e2e2e2));
-  }
-  &.is-error .zt-input:focus-within .zt-input__wrapper, &.is-error .zt-input-number:focus-within, &.is-error .zt-select:focus-within .zt-select__control {
-    border-color: var(--zt-danger-ink, #b91c1c);
-  }
-  &.is-success .zt-input__wrapper, &.is-success .zt-input-number, &.is-success .zt-select__control { border-color: var(--glass-default-line); }
-  &.is-success .zt-input:focus-within .zt-input__wrapper, &.is-success .zt-input-number:focus-within, &.is-success .zt-select:focus-within .zt-select__control { border-color: var(--glass-accent); }
-}
+
 
 
 // Horizontal label feedback has its own trailing column, reserved even before validation.

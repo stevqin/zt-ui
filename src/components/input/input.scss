@@ -32,15 +32,6 @@
     transition: border-color 160ms, box-shadow 160ms, background-color 160ms;
   }
 
-  &:hover:not(.is-disabled):not(.is-readonly) &__wrapper {
-    border-color: var(--glass-accent-line);
-  }
-
-  &:focus-within:not(.is-disabled) &__wrapper {
-    border-color: var(--glass-accent);
-    box-shadow: 0 0 0 calc(var(--zt-focus-ring-width, 0px) * 1.5) var(--glass-accent-soft), inset 0 1px 1px var(--zt-shine, rgba(255, 255, 255, .9));
-  }
-
   &__inner {
     flex: 1;
     min-width: 0;

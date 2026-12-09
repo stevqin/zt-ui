@@ -267,6 +267,7 @@ const classes = computed(() => [
   underline.value && 'is-form-underline',
   effectiveSize.value !== 'default' && `zt-select--${effectiveSize.value}`,
   effectiveDisabled.value && 'is-disabled',
+  props.readonly && 'is-readonly',
   visible.value && 'is-open',
   (props.filterable || props.remote) && 'is-searchable',
   keyword.value && 'has-keyword',
@@ -328,7 +329,7 @@ function setVisible(next: boolean) {
   if (!next) activeIndex.value = -1;
   if (
     (next &&
-      (effectiveDisabled.value || overlay?.interactive.value === false)) ||
+      (!editable.value || overlay?.interactive.value === false)) ||
     visible.value === next
   )
     return;
@@ -359,12 +360,17 @@ function close() {
   setVisible(false);
 }
 
+watch(editable, (canEdit) => {
+  if (!canEdit && visible.value) close();
+});
+
 function toggle() {
   if (visible.value) close();
   else open();
 }
 
 function handleClick() {
+  if (!editable.value) return;
   if (panelSearch.value) {
     open();
     void nextTick(() => searchElement.value?.focus());
@@ -432,6 +438,7 @@ function clear() {
 }
 
 function handleInput(event: Event) {
+  if (!editable.value) return;
   if (panelSearch.value && event.target === comboboxElement.value) return;
   updateKeyword((event.target as HTMLInputElement).value);
 }
@@ -478,7 +485,7 @@ async function moveActive(direction: 1 | -1) {
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (event.isComposing || event.keyCode === 229) return;
+  if (!editable.value || event.isComposing || event.keyCode === 229) return;
   if (panelSearch.value && !visible.value && (event.key === 'Enter' || event.key === ' ')) {
     event.preventDefault();
     open();
@@ -566,11 +573,11 @@ function isTagAction(target: EventTarget | null) {
 }
 
 function handleTagsMousedown(event: MouseEvent) {
-  if (!isTagAction(event.target)) event.preventDefault();
+  if (editable.value && !isTagAction(event.target)) event.preventDefault();
 }
 
 function handleTagsClick(event: MouseEvent) {
-  if (effectiveDisabled.value || isTagAction(event.target)) return;
+  if (!editable.value || isTagAction(event.target)) return;
   // We handle activation here, so an enclosing label must not forward it again.
   event.preventDefault();
   focus();
@@ -656,6 +663,7 @@ defineExpose({ focus, blur, open, close, clear });
         aria-haspopup="listbox"
         :aria-controls="listboxId"
         :aria-activedescendant="panelSearch ? undefined : activeOptionId"
+        :aria-readonly="props.readonly || undefined"
         :aria-disabled="effectiveDisabled"
         :aria-invalid="ariaInvalid"
         :aria-describedby="describedBy"

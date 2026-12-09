@@ -104,6 +104,10 @@ function reset() {
   ]);
   endpoint.value = 'start';
 }
+function updatePopover(value: boolean) {
+  if (!value && panel.value?.contains(document.activeElement)) input.value?.focus();
+  setVisible(value);
+}
 function setVisible(value: boolean) {
   if (value && (disabled.value || props.readonly)) return;
   if (value && !visible.value) reset();
@@ -244,7 +248,8 @@ defineExpose({
 <template>
   <div
     class="zt-time-picker zt-entry-status"
-    :class="{ 'is-form-underline': underline, 'is-disabled': disabled, 'is-open': visible }"
+    :data-zt-field-status="status"
+    :class="{ 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': readonly, 'is-open': visible }"
     :style="
       entryStatusStyle(
         form?.validateState.value === 'error' ? 'danger' : status,
@@ -259,7 +264,7 @@ defineExpose({
       :show-arrow="false"
       placement="bottom-start"
       width="min(320px, calc(100vw - 24px))"
-      @update:visible="setVisible"
+      @update:visible="updatePopover"
       ><ZtInput
         ref="input"
         v-bind="attrs"
@@ -284,7 +289,7 @@ defineExpose({
             @click.stop="clear"
           >
             ×</button></span
-          ><span aria-hidden="true">◷</span></template
+          ><span class="zt-time-picker__icon" aria-hidden="true">◷</span></template
         ></ZtInput
       ><template #content
         ><div

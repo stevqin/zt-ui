@@ -51,7 +51,7 @@ export interface ZtMenuProps {
   collapsible?: boolean
   /** default 尺寸下的展开基准宽度；其他 size 加上对应偏移（mini -60、small -32、medium +28、large +56px）。支持数字、CSS 长度及 v-model:width；拖动回传基准值。 */
   width?: number | string
-  /** default 尺寸下的折叠基准宽度，单位 px；其他 size 偏移为 -8/-4/+4/+8px；双栏折叠时最小 60px，保留四字标签空间。 */
+  /** default 尺寸下的折叠基准宽度，单位 px；其他 size 偏移为 -8/-4/+4/+8px。双栏模式将此值视为两种状态共用的一级栏最小宽度。 */
   collapsedWidth?: number
   /** default 尺寸下的双栏主栏基准宽度，单位 px；其他 size 偏移为 -4/0/+4/+8px；不低于对应尺寸的默认主栏宽度。 */
   railWidth?: number

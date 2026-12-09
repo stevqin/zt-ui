@@ -85,7 +85,7 @@ function key(e: KeyboardEvent) {
         form?.validateState.value === 'error' ? 'danger' : status,
       )
     "
-    :class="`zt-rate--${size}`"
+    :class="[`zt-rate--${size}`, { 'is-readonly': readonly, 'is-disabled': disabled }]"
     role="slider"
     :tabindex="disabled ? -1 : 0"
     :aria-label="label"

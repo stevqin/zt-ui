@@ -49,7 +49,7 @@
   transition: border-color 160ms, box-shadow 160ms;
   &, * { box-sizing: border-box; }
   &.is-range { width: 420px; }
-  &:hover:not(.is-disabled), &.is-open, &:focus-within { border-color: var(--zt-date-color); }
+  &:hover:not(.is-disabled, .is-readonly), &.is-open, &:focus-within { border-color: var(--zt-date-color); }
   &:focus-within, &.is-open { box-shadow: 0 0 0 calc(var(--zt-focus-ring-width, 0px) * 1.5) var(--zt-date-soft); }
   > input { width: 100%; min-width: 0; height: 100%; padding: 0 var(--zt-date-padding) 0 calc(var(--zt-date-padding) + 22px); border: 0; outline: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-overflow: ellipsis; }
   > input::placeholder { color: var(--zt-text-muted, #9ca3af); opacity: 1; }
@@ -185,8 +185,8 @@
 .zt-date-picker__days .is-selected .zt-date-picker__holiday { color: inherit; }
 .zt-date-picker__time {
   display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--glass-line);
-  label { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; font-size: max(10px, calc(var(--zt-date-panel-font) - 1px)); color: var(--glass-muted); }
-  input { display: block; flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; padding: 5px; border: 1px solid var(--glass-default-line); border-radius: glass.radius(7px); color: var(--glass-default-ink); background: var(--zt-surface, #fff); }
+  &-field { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; font-size: max(10px, calc(var(--zt-date-panel-font) - 1px)); color: var(--glass-muted); }
+  .zt-time-picker { flex: 1; min-width: 0; }
 }
 .zt-date-picker__footer {
   display: flex; justify-content: flex-end; align-items: center; flex-wrap: nowrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--glass-line);
@@ -277,8 +277,8 @@
   .zt-date-picker__week { margin-top: 4px; line-height: 28px; }
   .zt-date-picker__time {
     flex-wrap: wrap;
-    label { flex: 1 1 100%; }
-    input { min-height: 44px; font-size: 16px; }
+    &-field { flex: 1 1 100%; }
+    .zt-input { --zt-input-height: 44px; --zt-input-font-size: 16px; }
   }
   .zt-date-picker__footer {
     flex: 0 0 auto;

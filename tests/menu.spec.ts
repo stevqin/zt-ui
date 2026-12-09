@@ -151,6 +151,29 @@ describe('collapsed double menu flyout',()=>{
   expect(w.findComponent(ZtMenu).emitted('update:modelValue')).toEqual([['daily']])
   w.unmount()
  })
+ it('opens a grouped flyout without changing the controlled current module',async()=>{
+  const grouped = [
+   modules[0]!,
+   {key:'team',label:'团队',children:[{key:'directory',label:'组织目录',type:'group' as const,children:[{key:'members',label:'成员'}]}]},
+  ]
+  const w=mount(ZtMenu,{attachTo:document.body,props:{items:grouped,mode:'double',collapsed:true,activeKey:'business',modelValue:'daily'}})
+  try {
+   const team=w.get('[data-category="team"]')
+   await team.trigger('keydown',{key:'ArrowRight'})
+   await new Promise(resolve=>setTimeout(resolve,0))
+   const panel=document.querySelector('.zt-menu__flyout')!
+   expect(panel.textContent).toContain('组织目录')
+   expect(document.activeElement).toBe(panel.querySelector('[data-menu-key="members"]'))
+   expect(w.get('[data-category="business"]').attributes('aria-current')).toBe('true')
+   expect(w.emitted('active-change')).toBeUndefined()
+   expect(w.emitted('update:modelValue')).toBeUndefined()
+   await w.setProps({collapsed:false})
+   expect(document.querySelector('.zt-menu__flyout')).toBeNull()
+   expect(w.get('.zt-menu__module-title').text()).toBe('业务')
+  } finally {
+   w.unmount()
+  }
+ })
  it('switches modules, dismisses outside and restores trigger focus on Escape',async()=>{
   const w=mount(ZtMenu,{attachTo:document.body,props:{items:modules,mode:'double',collapsed:true}})
   await w.get('[data-category="business"]').trigger('click')
@@ -169,12 +192,12 @@ describe('collapsed double menu flyout',()=>{
 })
 
 describe('menu size geometry',()=>{
- it.each([['mini',252,64,60],['small',280,68,60],['default',312,68,60],['medium',340,72,60],['large',368,76,64]] as const)('uses %s default widths',async(size,width,rail,collapsed)=>{
+ it.each([['mini',252,64],['small',280,68],['default',312,68],['medium',340,72],['large',368,76]] as const)('preserves the %s primary rail width when folded',async(size,width,rail)=>{
   const w=mount(ZtMenu,{props:{mode:'double',size}})
   expect(w.attributes('style')).toContain(`width: ${width}px`)
   expect(w.attributes('style')).toContain(`--menu-rail-width: ${rail}px`)
   await w.setProps({collapsed:true})
-  expect(w.attributes('style')).toContain(`width: ${collapsed}px`)
+  expect((w.element as HTMLElement).style.width).toBe(`${rail}px`)
  })
  it('offsets custom widths from the default size baseline',async()=>{
   const w=mount(ZtConfigProvider,{props:{size:'mini'},slots:{default:()=>h(ZtMenu,{mode:'double'})}})
@@ -186,7 +209,11 @@ describe('menu size geometry',()=>{
   expect(custom.attributes('style')).toContain('width: 360px')
   expect(custom.attributes('style')).toContain('--menu-rail-width: 86px')
   await custom.setProps({collapsed:true})
-  expect(custom.attributes('style')).toContain('width: 62px')
+  expect((custom.element as HTMLElement).style.width).toBe('86px')
+  await custom.setProps({collapsedWidth:108})
+  expect((custom.element as HTMLElement).style.width).toBe('100px')
+  await custom.setProps({collapsed:false})
+  expect(custom.attributes('style')).toContain('--menu-rail-width: 100px')
  })
 })
 

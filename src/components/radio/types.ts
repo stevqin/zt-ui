@@ -8,6 +8,8 @@ export interface ZtRadioProps {
   modelValue?: unknown
   label?: unknown
   disabled?: boolean
+  /** 保留控件与当前值，禁止修改。 */
+  readonly?: boolean
   size?: ZtRadioSize
   status?: ZtRadioStatus
   border?: boolean
@@ -24,6 +26,8 @@ export interface ZtRadioGroupProps {
   name?: string
   modelValue?: unknown
   disabled?: boolean
+  /** 保留控件与当前值，禁止修改。 */
+  readonly?: boolean
   size?: ZtRadioSize
   status?: ZtRadioStatus
 }
@@ -32,6 +36,7 @@ export interface RadioGroupContext {
   name: ComputedRef<string>
   modelValue: Ref<unknown>
   disabled: ComputedRef<boolean>
+  readonly?: ComputedRef<boolean>
   size: ComputedRef<ZtRadioSize>
   status: ComputedRef<ZtRadioStatus>
   change: (val: unknown) => void

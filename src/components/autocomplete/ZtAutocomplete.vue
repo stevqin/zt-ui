@@ -107,7 +107,8 @@ defineExpose({
 <template>
   <div
     class="zt-entry zt-entry-status"
-    :class="{ 'is-form-underline': underline, 'is-disabled': disabled }"
+    :data-zt-field-status="status"
+    :class="{ 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': readonly }"
     :style="
       entryStatusStyle(
         form?.validateState.value === 'error' ? 'danger' : status,

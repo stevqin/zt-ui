@@ -41,7 +41,7 @@
     &.zt-checkbox--danger { --zt-checkbox-color: #dc2626; --zt-checkbox-soft: var(--glass-danger-soft); }
     &.zt-checkbox--info { --zt-checkbox-color: #4b5563; --zt-checkbox-soft: var(--glass-info-soft); }
     &.zt-checkbox--default { --zt-checkbox-color: var(--glass-default-ink); --zt-checkbox-soft: var(--glass-default-soft); }
-    &:hover:not(.is-disabled):not(.is-checked) { z-index: 1; color: var(--zt-checkbox-color); background: var(--zt-checkbox-soft); border-color: var(--zt-checkbox-color); }
+    &:hover:not(.is-disabled, .is-readonly):not(.is-checked) { z-index: 1; color: var(--zt-checkbox-color); background: var(--zt-checkbox-soft); border-color: var(--zt-checkbox-color); }
     &.is-checked { z-index: 2; color: #fff; background: var(--zt-checkbox-color); border-color: var(--zt-checkbox-color); }
     &:has(input:focus) { z-index: 3; outline: var(--zt-focus-ring-width, 0px) solid var(--zt-checkbox-color); outline-offset: 2px; }
   }
@@ -200,8 +200,8 @@
   }
 
   // ── Hover ──
-  &.is-checked:not(.is-disabled):hover .zt-checkbox__inner,
-  &.is-indeterminate:not(.is-disabled):hover .zt-checkbox__inner {
+  &.is-checked:not(.is-disabled, .is-readonly):hover .zt-checkbox__inner,
+  &.is-indeterminate:not(.is-disabled, .is-readonly):hover .zt-checkbox__inner {
     box-shadow: 0 0 0 3px rgba(0,0,0,.06);
   }
 

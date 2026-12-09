@@ -19,6 +19,16 @@ async function day(value: string) {
   button.click()
   await nextTick()
 }
+async function chooseTime(label: string, hour: number, minute: number, second: number) {
+  document.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!.click()
+  await nextTick()
+  for (const [unit, value] of [['hour', hour], ['minute', minute], ['second', second]]) {
+    document.querySelector<HTMLButtonElement>(`.zt-time-picker__panel [data-unit="${unit}"] [data-value="${value}"]`)!.click()
+    await nextTick()
+  }
+  document.querySelector<HTMLButtonElement>('.zt-time-picker__panel [data-action="confirm"]')!.click()
+  await nextTick()
+}
 describe('date pickers', () => {
   it('shows the current draft and applies the default range shortcuts', async () => {
     vi.useFakeTimers()
@@ -117,9 +127,7 @@ describe('date pickers', () => {
   })
   it('rejects a same-day datetime range whose end precedes its start', async () => {
     const wrapper = await picker(true, { range: true, modelValue: ['2024-02-15 12:30:00', '2024-02-15 13:00:00'] })
-    const end = document.querySelector<HTMLInputElement>('[aria-label="结束时间"]')!
-    end.value = '11:00:00'; end.dispatchEvent(new Event('input', { bubbles: true }))
-    await nextTick()
+    await chooseTime('结束时间', 11, 0, 0)
     expect(document.querySelector<HTMLButtonElement>('[data-action="confirm"]')!.disabled).toBe(true)
     expect(wrapper.emitted('change')).toBeUndefined()
   })
@@ -171,9 +179,7 @@ describe('date picker integration', () => {
   it('commits a datetime range with edited start and end times', async () => {
     const wrapper = await picker(true, { range: true, modelValue: ['2024-02-01 09:00:00', '2024-02-02 18:00:00'] })
     await day('2024-02-20'); await day('2024-02-10')
-    const time = document.querySelector<HTMLInputElement>('[aria-label="开始时间"]')!
-    time.value = '08:15:30'; time.dispatchEvent(new Event('input', { bubbles: true }))
-    await nextTick()
+    await chooseTime('开始时间', 8, 15, 30)
     document.querySelector<HTMLButtonElement>('[data-action="confirm"]')!.click()
     await nextTick()
     expect(wrapper.emitted('change')).toEqual([[['2024-02-10 08:15:30', '2024-02-20 18:00:00']]])

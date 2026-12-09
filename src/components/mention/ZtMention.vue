@@ -156,7 +156,8 @@ defineExpose({
 <template>
   <div
     class="zt-entry zt-mention zt-entry-status"
-    :class="[`zt-mention--${size}`, { 'is-form-underline': underline }, attrs.class]"
+    :data-zt-field-status="status"
+    :class="[`zt-mention--${size}`, { 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': readonly }, attrs.class]"
     :style="[
       attrs.style as CSSProperties,
       entryStatusStyle(

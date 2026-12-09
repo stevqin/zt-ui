@@ -47,6 +47,7 @@ defineExpose({
   <ZtSelect
     ref="select"
     class="zt-entry-status"
+    :data-zt-field-status="status"
     :class="{ 'is-form-underline': underline }"
     :style="
       entryStatusStyle(
@@ -57,6 +58,7 @@ defineExpose({
     :options="options"
     :size="size"
     :disabled="disabled"
+    :readonly="readonly"
     :clearable="clearable"
     :filterable="filterable"
     :placeholder="placeholder"

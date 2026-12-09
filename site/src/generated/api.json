@@ -1669,6 +1669,12 @@
             "description": "禁用组件的用户交互。"
           },
           {
+            "name": "readonly",
+            "type": "boolean",
+            "required": false,
+            "description": "保留控件与当前值，禁止修改。"
+          },
+          {
             "name": "indeterminate",
             "type": "boolean",
             "required": false,
@@ -1732,13 +1738,13 @@
         "types": [
           {
             "name": "ZtCheckboxProps",
-            "type": "export interface ZtCheckboxProps {\n  modelValue?: boolean\n  label?: string\n  value?: unknown\n  disabled?: boolean\n  indeterminate?: boolean\n  size?: ZtCheckboxSize\n  status?: ZtCheckboxStatus\n  border?: boolean\n  checked?: boolean\n  name?: string\n}",
-            "description": "复选框的输入参数结构，包含绑定值（modelValue）、显示文字（label）、条目值（value）、禁用状态（disabled）、indeterminate。"
+            "type": "export interface ZtCheckboxProps {\n  modelValue?: boolean\n  label?: string\n  value?: unknown\n  disabled?: boolean\n  /** 保留控件与当前值，禁止修改。 */\n  readonly?: boolean\n  indeterminate?: boolean\n  size?: ZtCheckboxSize\n  status?: ZtCheckboxStatus\n  border?: boolean\n  checked?: boolean\n  name?: string\n}",
+            "description": "复选框的输入参数结构，包含绑定值（modelValue）、显示文字（label）、条目值（value）、禁用状态（disabled）、只读状态（readonly）。"
           },
           {
             "name": "ZtCheckboxGroupProps",
-            "type": "export interface ZtCheckboxGroupProps {\n  modelValue?: unknown[]\n  /** 将复选框组显示为可多选的连体按钮。 */\n  segmented?: boolean\n  disabled?: boolean\n  min?: number\n  max?: number\n  size?: ZtCheckboxSize\n  status?: ZtCheckboxStatus\n}",
-            "description": "复选框组的输入参数结构，包含绑定值（modelValue）、segmented、禁用状态（disabled）、下限（min）、上限（max）。"
+            "type": "export interface ZtCheckboxGroupProps {\n  modelValue?: unknown[]\n  /** 将复选框组显示为可多选的连体按钮。 */\n  segmented?: boolean\n  disabled?: boolean\n  /** 保留控件与当前值，禁止修改。 */\n  readonly?: boolean\n  min?: number\n  max?: number\n  size?: ZtCheckboxSize\n  status?: ZtCheckboxStatus\n}",
+            "description": "复选框组的输入参数结构，包含绑定值（modelValue）、segmented、禁用状态（disabled）、只读状态（readonly）、下限（min）。"
           },
           {
             "name": "ZtCheckboxStatus",
@@ -1775,6 +1781,12 @@
             "required": false,
             "defaultValue": "false",
             "description": "禁用组件的用户交互。"
+          },
+          {
+            "name": "readonly",
+            "type": "boolean",
+            "required": false,
+            "description": "保留控件与当前值，禁止修改。"
           },
           {
             "name": "min",
@@ -5777,7 +5789,7 @@
             "name": "collapsedWidth",
             "type": "number",
             "required": false,
-            "description": "default 尺寸下的折叠基准宽度，单位 px；其他 size 偏移为 -8/-4/+4/+8px；双栏折叠时最小 60px，保留四字标签空间。"
+            "description": "default 尺寸下的折叠基准宽度，单位 px；其他 size 偏移为 -8/-4/+4/+8px。双栏模式将此值视为两种状态共用的一级栏最小宽度。"
           },
           {
             "name": "railWidth",
@@ -5882,7 +5894,7 @@
         "types": [
           {
             "name": "ZtMenuProps",
-            "type": "export interface ZtMenuProps {\n  /** 当前选中叶子项的 key，支持 v-model。 */\n  modelValue?: string\n  /** 菜单配置，支持分组和多级子菜单。 */\n  items?: ZtMenuItem[]\n  /** 纵向/双栏树中展开的子菜单 key；支持 v-model:expanded-keys。 */\n  expandedKeys?: string[]\n  /** 非受控模式的初始展开项。 */\n  defaultExpandedKeys?: string[]\n  /** 同一父级下只展开一个子菜单。 */\n  accordion?: boolean\n  /** 禁用全部交互。 */\n  disabled?: boolean\n  /** 尺寸，默认继承 ConfigProvider。 */\n  size?: ZtComponentSize\n  /** 选中项的主题颜色。 */\n  status?: ZtMenuStatus\n  /** 布局：纵向树形、模块与内容双栏、横向导航。横向模式不使用折叠和宽度拖动。 */\n  mode?: 'vertical' | 'double' | 'horizontal'\n  /** 启用应用已安装的 Vue Router，点击叶子项跳转并跟随当前路由选中。 */\n  router?: boolean\n  /** 横向子菜单触发方式；键盘和触屏始终支持点击。 */\n  menuTrigger?: 'hover' | 'click'\n  /** 整栏折叠，支持 v-model:collapsed；折叠时点击父菜单弹出子菜单，选择叶子项后自动收起浮层。 */\n  collapsed?: boolean\n  /** 显示底部折叠按钮。 */\n  collapsible?: boolean\n  /** default 尺寸下的展开基准宽度；其他 size 加上对应偏移（mini -60、small -32、medium +28、large +56px）。支持数字、CSS 长度及 v-model:width；拖动回传基准值。 */\n  width?: number | string\n  /** default 尺寸下的折叠基准宽度，单位 px；其他 size 偏移为 -8/-4/+4/+8px；双栏折叠时最小 60px，保留四字标签空间。 */\n  collapsedWidth?: number\n  /** default 尺寸下的双栏主栏基准宽度，单位 px；其他 size 偏移为 -4/0/+4/+8px；不低于对应尺寸的默认主栏宽度。 */\n  railWidth?: number\n  /** 允许拖动右边缘调整展开宽度。 */\n  resizable?: boolean\n  /** 拖动宽度的最小值。 */\n  minWidth?: number\n  /** 拖动宽度的最大值。 */\n  maxWidth?: number\n  /** 双栏模式当前业务模块 key，支持 v-model:active-key。 */\n  activeKey?: string\n  /** 菜单的无障碍名称。 */\n  ariaLabel?: string\n}",
+            "type": "export interface ZtMenuProps {\n  /** 当前选中叶子项的 key，支持 v-model。 */\n  modelValue?: string\n  /** 菜单配置，支持分组和多级子菜单。 */\n  items?: ZtMenuItem[]\n  /** 纵向/双栏树中展开的子菜单 key；支持 v-model:expanded-keys。 */\n  expandedKeys?: string[]\n  /** 非受控模式的初始展开项。 */\n  defaultExpandedKeys?: string[]\n  /** 同一父级下只展开一个子菜单。 */\n  accordion?: boolean\n  /** 禁用全部交互。 */\n  disabled?: boolean\n  /** 尺寸，默认继承 ConfigProvider。 */\n  size?: ZtComponentSize\n  /** 选中项的主题颜色。 */\n  status?: ZtMenuStatus\n  /** 布局：纵向树形、模块与内容双栏、横向导航。横向模式不使用折叠和宽度拖动。 */\n  mode?: 'vertical' | 'double' | 'horizontal'\n  /** 启用应用已安装的 Vue Router，点击叶子项跳转并跟随当前路由选中。 */\n  router?: boolean\n  /** 横向子菜单触发方式；键盘和触屏始终支持点击。 */\n  menuTrigger?: 'hover' | 'click'\n  /** 整栏折叠，支持 v-model:collapsed；折叠时点击父菜单弹出子菜单，选择叶子项后自动收起浮层。 */\n  collapsed?: boolean\n  /** 显示底部折叠按钮。 */\n  collapsible?: boolean\n  /** default 尺寸下的展开基准宽度；其他 size 加上对应偏移（mini -60、small -32、medium +28、large +56px）。支持数字、CSS 长度及 v-model:width；拖动回传基准值。 */\n  width?: number | string\n  /** default 尺寸下的折叠基准宽度，单位 px；其他 size 偏移为 -8/-4/+4/+8px。双栏模式将此值视为两种状态共用的一级栏最小宽度。 */\n  collapsedWidth?: number\n  /** default 尺寸下的双栏主栏基准宽度，单位 px；其他 size 偏移为 -4/0/+4/+8px；不低于对应尺寸的默认主栏宽度。 */\n  railWidth?: number\n  /** 允许拖动右边缘调整展开宽度。 */\n  resizable?: boolean\n  /** 拖动宽度的最小值。 */\n  minWidth?: number\n  /** 拖动宽度的最大值。 */\n  maxWidth?: number\n  /** 双栏模式当前业务模块 key，支持 v-model:active-key。 */\n  activeKey?: string\n  /** 菜单的无障碍名称。 */\n  ariaLabel?: string\n}",
             "description": "导航菜单的输入参数结构，包含绑定值（modelValue）、条目（items）、expandedKeys、defaultExpandedKeys、accordion。"
           },
           {
@@ -7130,6 +7142,12 @@
             "description": "禁用组件的用户交互。"
           },
           {
+            "name": "readonly",
+            "type": "boolean",
+            "required": false,
+            "description": "保留控件与当前值，禁止修改。"
+          },
+          {
             "name": "size",
             "type": "ZtRadioSize",
             "required": false,
@@ -7178,12 +7196,12 @@
         "types": [
           {
             "name": "ZtRadioProps",
-            "type": "export interface ZtRadioProps {\n  modelValue?: unknown\n  label?: unknown\n  disabled?: boolean\n  size?: ZtRadioSize\n  status?: ZtRadioStatus\n  border?: boolean\n  name?: string\n}",
-            "description": "单选框的输入参数结构，包含绑定值（modelValue）、显示文字（label）、禁用状态（disabled）、尺寸（size）、语义配色（status）。"
+            "type": "export interface ZtRadioProps {\n  modelValue?: unknown\n  label?: unknown\n  disabled?: boolean\n  /** 保留控件与当前值，禁止修改。 */\n  readonly?: boolean\n  size?: ZtRadioSize\n  status?: ZtRadioStatus\n  border?: boolean\n  name?: string\n}",
+            "description": "单选框的输入参数结构，包含绑定值（modelValue）、显示文字（label）、禁用状态（disabled）、只读状态（readonly）、尺寸（size）。"
           },
           {
             "name": "ZtRadioGroupProps",
-            "type": "export interface ZtRadioGroupProps {\n  /** 启用连体分段样式，可直接传递 segmented 属性。 */\n  segmented?: boolean\n  /** 使用透明背景和整组外框，在选中项的文字前显示对勾。 */\n  checkmark?: boolean\n  /** 使用复选框外观的方形标记，组内仍为单选。 */\n  checkboxStyle?: boolean\n  name?: string\n  modelValue?: unknown\n  disabled?: boolean\n  size?: ZtRadioSize\n  status?: ZtRadioStatus\n}",
+            "type": "export interface ZtRadioGroupProps {\n  /** 启用连体分段样式，可直接传递 segmented 属性。 */\n  segmented?: boolean\n  /** 使用透明背景和整组外框，在选中项的文字前显示对勾。 */\n  checkmark?: boolean\n  /** 使用复选框外观的方形标记，组内仍为单选。 */\n  checkboxStyle?: boolean\n  name?: string\n  modelValue?: unknown\n  disabled?: boolean\n  /** 保留控件与当前值，禁止修改。 */\n  readonly?: boolean\n  size?: ZtRadioSize\n  status?: ZtRadioStatus\n}",
             "description": "单选框组的输入参数结构，包含segmented、checkmark、checkboxStyle、标识（name）、绑定值（modelValue）。"
           },
           {
@@ -7240,6 +7258,12 @@
             "required": false,
             "defaultValue": "false",
             "description": "禁用组件的用户交互。"
+          },
+          {
+            "name": "readonly",
+            "type": "boolean",
+            "required": false,
+            "description": "保留控件与当前值，禁止修改。"
           },
           {
             "name": "size",
@@ -9468,6 +9492,12 @@
             "description": "禁用组件的用户交互。"
           },
           {
+            "name": "readonly",
+            "type": "boolean",
+            "required": false,
+            "description": "保留控件与当前值，禁止修改。"
+          },
+          {
             "name": "loading",
             "type": "boolean",
             "required": false,
@@ -9537,8 +9567,8 @@
         "types": [
           {
             "name": "ZtSwitchProps",
-            "type": "export interface ZtSwitchProps {\n  modelValue?: boolean | string | number\n  disabled?: boolean\n  loading?: boolean\n  size?: ZtSwitchSize\n  status?: ZtSwitchStatus\n  activeText?: string\n  inactiveText?: string\n  activeValue?: boolean | string | number\n  inactiveValue?: boolean | string | number\n  width?: number | string\n}",
-            "description": "开关的输入参数结构，包含绑定值（modelValue）、禁用状态（disabled）、加载状态（loading）、尺寸（size）、语义配色（status）。"
+            "type": "export interface ZtSwitchProps {\n  modelValue?: boolean | string | number\n  disabled?: boolean\n  /** 保留控件与当前值，禁止修改。 */\n  readonly?: boolean\n  loading?: boolean\n  size?: ZtSwitchSize\n  status?: ZtSwitchStatus\n  activeText?: string\n  inactiveText?: string\n  activeValue?: boolean | string | number\n  inactiveValue?: boolean | string | number\n  width?: number | string\n}",
+            "description": "开关的输入参数结构，包含绑定值（modelValue）、禁用状态（disabled）、只读状态（readonly）、加载状态（loading）、尺寸（size）。"
           },
           {
             "name": "ZtSwitchStatus",
@@ -10803,6 +10833,12 @@
             "defaultValue": "false"
           },
           {
+            "name": "readonly",
+            "type": "boolean",
+            "required": false,
+            "description": "保留选中时间，不打开选择面板或修改值。"
+          },
+          {
             "name": "clearable",
             "type": "boolean",
             "required": false,
@@ -10873,7 +10909,7 @@
         "types": [
           {
             "name": "ZtTimeSelectProps",
-            "type": "export interface ZtTimeSelectProps {\n  /** 显式 true 启用下边框，false 强制普通边框；省略时继承最近 Form 的 underline。内部及弹出面板辅助控件保留普通边框。 */\n  underline?: boolean;\n  /** 六种语义状态，影响边框、焦点或选中颜色；默认 primary，表单校验错误优先。 */\n  status?: ZtEntryStatus;\n  /** HH:mm 文本或 null；清空依次触发 update(null)、change(null) 和 clear。 */\n  modelValue?: string | null;\n  /** 选项生成开始时间 HH:mm；非法或反向起止时间不生成选项。 */\n  start?: string;\n  /** 生成选项的结束时间 HH:mm；只有落在步长网格时才包含，默认 18:00。 */\n  end?: string;\n  /** 正数 HH:mm 步长；非法或零步长不生成选项。 */\n  step?: string;\n  /** 最小可选时间下界 HH:mm；小于或等于此值的选项禁用。 */\n  minTime?: string;\n  /** 排除该时间及之后的选项，使用 HH:mm；未设置或非法时不限制。 */\n  maxTime?: string;\n  /** 禁用的闭区间 [from,to] 数组，非法区间忽略。 */\n  disabledRanges?: [string, string][];\n  /** 禁用交互，默认 false；同时继承 Form 的禁用状态。 */\n  disabled?: boolean;\n  /** 是否显示清空操作，默认 false。 */\n  clearable?: boolean;\n  filterable?: boolean;\n  /** 无输入内容时的提示文本。 */\n  placeholder?: string;\n  /** 支持 mini、small、default、medium、large，省略时继承 Form 或 ConfigProvider。 */\n  size?: ZtComponentSize;\n}",
+            "type": "export interface ZtTimeSelectProps {\n  /** 显式 true 启用下边框，false 强制普通边框；省略时继承最近 Form 的 underline。内部及弹出面板辅助控件保留普通边框。 */\n  underline?: boolean;\n  /** 六种语义状态，影响边框、焦点或选中颜色；默认 primary，表单校验错误优先。 */\n  status?: ZtEntryStatus;\n  /** HH:mm 文本或 null；清空依次触发 update(null)、change(null) 和 clear。 */\n  modelValue?: string | null;\n  /** 选项生成开始时间 HH:mm；非法或反向起止时间不生成选项。 */\n  start?: string;\n  /** 生成选项的结束时间 HH:mm；只有落在步长网格时才包含，默认 18:00。 */\n  end?: string;\n  /** 正数 HH:mm 步长；非法或零步长不生成选项。 */\n  step?: string;\n  /** 最小可选时间下界 HH:mm；小于或等于此值的选项禁用。 */\n  minTime?: string;\n  /** 排除该时间及之后的选项，使用 HH:mm；未设置或非法时不限制。 */\n  maxTime?: string;\n  /** 禁用的闭区间 [from,to] 数组，非法区间忽略。 */\n  disabledRanges?: [string, string][];\n  /** 禁用交互，默认 false；同时继承 Form 的禁用状态。 */\n  disabled?: boolean;\n  /** 保留选中时间，不打开选择面板或修改值。 */\n  readonly?: boolean;\n  /** 是否显示清空操作，默认 false。 */\n  clearable?: boolean;\n  filterable?: boolean;\n  /** 无输入内容时的提示文本。 */\n  placeholder?: string;\n  /** 支持 mini、small、default、medium、large，省略时继承 Form 或 ConfigProvider。 */\n  size?: ZtComponentSize;\n}",
             "description": "时间选项选择器的输入参数结构，包含underline、语义配色（status）、绑定值（modelValue）、start、end。"
           }
         ]

@@ -9,6 +9,8 @@ export interface ZtCheckboxProps {
   label?: string
   value?: unknown
   disabled?: boolean
+  /** 保留控件与当前值，禁止修改。 */
+  readonly?: boolean
   indeterminate?: boolean
   size?: ZtCheckboxSize
   status?: ZtCheckboxStatus
@@ -22,6 +24,8 @@ export interface ZtCheckboxGroupProps {
   /** 将复选框组显示为可多选的连体按钮。 */
   segmented?: boolean
   disabled?: boolean
+  /** 保留控件与当前值，禁止修改。 */
+  readonly?: boolean
   min?: number
   max?: number
   size?: ZtCheckboxSize
@@ -31,6 +35,7 @@ export interface ZtCheckboxGroupProps {
 export interface CheckboxGroupContext {
   modelValue: Ref<unknown[]>
   disabled: ComputedRef<boolean>
+  readonly?: ComputedRef<boolean>
   size: ComputedRef<ZtCheckboxSize>
   status: ComputedRef<ZtCheckboxStatus>
   min: ComputedRef<number>

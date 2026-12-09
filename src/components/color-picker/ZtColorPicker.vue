@@ -67,6 +67,7 @@ defineExpose({
 <template>
   <span
     class="zt-color-picker zt-entry-status"
+    :data-zt-field-status="status"
     :style="
       entryStatusStyle(
         form?.validateState.value === 'error' ? 'danger' : status,

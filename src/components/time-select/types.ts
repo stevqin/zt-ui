@@ -21,6 +21,8 @@ export interface ZtTimeSelectProps {
   disabledRanges?: [string, string][];
   /** 禁用交互，默认 false；同时继承 Form 的禁用状态。 */
   disabled?: boolean;
+  /** 保留选中时间，不打开选择面板或修改值。 */
+  readonly?: boolean;
   /** 是否显示清空操作，默认 false。 */
   clearable?: boolean;
   filterable?: boolean;

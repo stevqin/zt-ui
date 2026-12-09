@@ -3,11 +3,27 @@
 @use '../../styles/clear-action' as clear;
 .zt-input-tag { @include glass.tokens; display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--glass-default-ink);font:14px/1.5 var(--glass-font);.zt-input{flex:1;min-width:120px}.zt-input-tag__tag{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;background:var(--zt-entry-soft,var(--glass-accent-soft));border-radius:glass.radius(6px);overflow-wrap:anywhere;max-width:100%}button{background:none;color:inherit;border:0;cursor:pointer;padding:2px 4px}.is-disabled{opacity:.5}&--mini{font-size:11px}&--small{font-size:12px}&--medium{font-size:15px}&--large{font-size:16px}}
 
-.zt-input-tag { position: relative; }
+.zt-input-tag {
+  position: relative;
+  box-sizing: border-box;
+  padding-inline-start: 6px;
+  min-width: 0;
+  border: 1px solid var(--glass-default-line);
+  border-radius: glass.radius(11px);
+  background: var(--zt-surface, #fff);
+}
+
+.zt-input-tag > .zt-input > .zt-input__wrapper,
+.zt-input-tag > .zt-input:focus-within > .zt-input__wrapper {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .zt-input-tag .zt-input-tag__clear { position: absolute; right: 6px; bottom: 4px; z-index: 4; width: 18px; height: 18px; padding: 0; border-radius: 50%; background: var(--zt-surface, #fff); @include clear.reveal('.zt-input-tag'); }
 
 .zt-input-tag.is-form-underline {
   @include underline.surface;
+  &:not(:has(> .zt-input-tag__tag)) { padding-inline-start: 0; }
   --zt-input-tag-underline-color: var(--zt-entry-ink, var(--glass-accent));
   border-bottom-color: var(--zt-entry-line, var(--glass-default-line));
   min-width: 0;
@@ -22,6 +38,10 @@
   &:focus-within:not(.is-disabled) { @include underline.focus(var(--zt-input-tag-underline-color)); }
   &.is-disabled { @include underline.disabled; }
 }
+.zt-input-tag.is-readonly:not(.is-disabled) > .zt-input-tag__tag {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--zt-entry-line) 72%, var(--zt-entry-ink));
+}
+
 // The aggregate field owns the border; its editable Input is part of that surface.
 .zt-input-tag.is-form-underline > .zt-input > .zt-input__wrapper {
   border: 0;

@@ -28,7 +28,7 @@ const emit = defineEmits<{
 }>()
 
 function toggle(val: unknown) {
-  if (isDisabled.value) return
+  if (isDisabled.value || props.readonly) return
   const arr = [...(props.modelValue ?? [])]
   const idx = arr.indexOf(val)
   if (idx === -1) {
@@ -46,6 +46,7 @@ function toggle(val: unknown) {
 provide<CheckboxGroupContext>(checkboxGroupKey, {
   modelValue: toRef(props, 'modelValue'),
   disabled: isDisabled,
+  readonly: computed(() => Boolean(props.readonly)),
   size: computed(() => configSize.value),
   status: computed(() => props.status),
   min: computed(() => props.min),

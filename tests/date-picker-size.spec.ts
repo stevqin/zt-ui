@@ -40,8 +40,8 @@ describe.each([ZtDatePicker, ZtDateTimePicker])('date picker size', component =>
 
 describe('date time picker compact controls', () => {
   it('keeps time and footer controls on one line', () => {
-    expect(datePickerCss).toMatch(/\.zt-date-picker__time label\s*{[^}]*display:\s*flex/s)
-    expect(datePickerCss).toMatch(/\.zt-date-picker__time input\s*{[^}]*margin-top:\s*0/s)
+    expect(datePickerCss).toMatch(/\.zt-date-picker__time-field\s*{[^}]*display:\s*flex/s)
+    expect(datePickerCss).toMatch(/\.zt-date-picker__time \.zt-time-picker\s*{[^}]*min-width:\s*0/s)
     expect(datePickerCss).toMatch(/\.zt-date-picker__footer\s*{[^}]*flex-wrap:\s*nowrap/s)
     expect(datePickerCss).toMatch(/\.zt-date-picker__summary\s*{[^}]*white-space:\s*nowrap/s)
   })

@@ -72,8 +72,6 @@ describe('ZtSelect public style contract', () => {
       '.is-active',
       '.is-selected',
       '.is-disabled',
-      '.zt-form-item.is-error',
-      '.zt-form-item.is-success',
     ]) {
       expect(source, `missing ${selector}`).toContain(selector)
     }
@@ -184,11 +182,12 @@ describe('ZtSelect public style contract', () => {
   })
 
   it('keeps Form error and success borders authoritative during Select interaction', () => {
-    const css = compiledStyle()
-    const hoverRule = css.indexOf('.zt-select:hover:not(.is-disabled) .zt-select__control')
+    const css = compile(resolve(process.cwd(), 'src/styles/form-field-states.scss')).css
+    const hoverRule = css.indexOf('.zt-select:not(.is-form-underline, .is-readonly, .is-disabled):hover > .zt-select__control')
+    expect(hoverRule).toBeGreaterThanOrEqual(0)
 
     for (const state of ['error', 'success']) {
-      const selector = `.zt-form-item.is-${state} .zt-select .zt-select__control`
+      const selector = `.zt-form-item.is-${state} .zt-select:not(.is-form-underline) > .zt-select__control`
       const stateRule = css.indexOf(selector)
       expect(stateRule, `${state} selector specificity`).toBeGreaterThanOrEqual(0)
       expect(stateRule, `${state} cascade order`).toBeGreaterThan(hoverRule)

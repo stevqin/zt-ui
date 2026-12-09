@@ -38,14 +38,6 @@
     transition: border-color 160ms, box-shadow 160ms, background-color 160ms;
   }
 
-  &:hover:not(.is-disabled) &__control { border-color: var(--glass-accent-line); }
-
-  &:focus-within:not(.is-disabled) &__control,
-  &.is-open:not(.is-disabled) &__control {
-    border-color: var(--glass-accent);
-    box-shadow: 0 0 0 calc(var(--zt-focus-ring-width, 0px) * 1.5) var(--glass-accent-soft), inset 0 1px 1px var(--zt-shine, rgba(255, 255, 255, .9));
-  }
-
   &__prefix,
   &__value,
   &__tags {
@@ -481,12 +473,6 @@
   background: var(--zt-surface-soft, rgba(248, 250, 252, .68));
 }
 
-.zt-form-item.is-error .zt-select .zt-select__control { border-color: #ef4444; }
-.zt-form-item.is-error .zt-select:focus-within .zt-select__control {
-  box-shadow: 0 0 0 calc(var(--zt-focus-ring-width, 0px) * 1.5) rgba(239, 68, 68, .12), inset 0 1px 1px var(--zt-shine, rgba(255, 255, 255, .9));
-}
-.zt-form-item.is-success .zt-select .zt-select__control { border-color: #22c55e; }
-
 @keyframes zt-select-dropdown-down {
   from { opacity: 0; transform: translateY(-4px) scale(.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -557,6 +543,7 @@
     --zt-select-underline-color: #{$color};
     --zt-select-tag-soft: var(--glass-#{$tone}-soft);
     --zt-select-tag-ink: var(--glass-#{$tone}-ink);
+    > .zt-select__control { border-bottom-color: var(--zt-select-underline-line); }
   }
 }
 .zt-form-item .zt-select.is-form-underline:focus-within:not(.is-disabled) > .zt-select__control,

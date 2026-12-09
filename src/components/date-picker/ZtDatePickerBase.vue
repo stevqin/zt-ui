@@ -4,18 +4,22 @@ const { style: providerStyle } = useZtConfig();
 import { useZtSize } from '../config-provider/context';
 import {
   computed,
+  type InjectionKey,
   getCurrentInstance,
   inject,
   nextTick,
   onBeforeUnmount,
+  provide,
   ref,
   useAttrs,
   watch,
 } from 'vue';
-import { ztFormItemKey } from '../form/context';
-import { overlayContextKey } from '../overlay/context';
+import { ztFormItemKey, type ZtFormFieldContext } from '../form/context';
+import { overlayContextKey, type OverlayBranch } from '../overlay/context';
 import { resolvePopupZIndex } from '../overlay/resolvePopupZIndex';
 import { lockBody, unlockBody } from '../overlay/overlayManager';
+import ZtTimePicker from '../time-picker/ZtTimePicker.vue';
+import type { ZtTimePickerValue } from '../time-picker/types';
 import {
   addDays,
   calendarDate,
@@ -60,6 +64,7 @@ const root = ref<HTMLElement>();
 const popup = ref<HTMLElement>();
 const input = ref<HTMLInputElement>();
 const visible = ref(props.inline);
+const childBranches = new Set<OverlayBranch>();
 const mobile = ref(false);
 const scrollLockId = Symbol('zt-date-picker');
 const month = ref(
@@ -69,6 +74,12 @@ const start = ref('');
 const end = ref('');
 const startTime = ref('00:00:00');
 const endTime = ref('23:59:59');
+function updateTime(endpoint: 'start' | 'end', value: ZtTimePickerValue) {
+  if (typeof value === 'string') {
+    const time = endpoint === 'start' ? startTime : endTime;
+    time.value = value;
+  }
+}
 const pickingEnd = ref(false);
 const hovered = ref('');
 const active = ref('');
@@ -86,6 +97,9 @@ const disabled = computed(
 const size = useZtSize(props, () => formItem?.size.value);
 const mode = computed(() => props.datetime ? 'date' : props.type?.startsWith('year') ? 'year' : props.type?.startsWith('month') ? 'month' : 'date');
 const range = computed(() => props.range || Boolean(props.type?.endsWith('range')));
+const timeFields = computed(() => range.value
+  ? [{ endpoint: 'start', label: '开始时间' }, { endpoint: 'end', label: '结束时间' }] as const
+  : [{ endpoint: 'start', label: '时间' }] as const);
 const requiresConfirmation = computed(() => props.datetime || (mobile.value && range.value));
 const dualRange = computed(() => range.value && mode.value === 'date' && props.rangePanelMode === 'double' && !mobile.value);
 const periodLabel = computed(() => mode.value === 'year' ? '年份' : mode.value === 'month' ? '月份' : '日期');
@@ -313,11 +327,12 @@ function updatePosition() {
   };
 }
 function outside(event: MouseEvent) {
-  // A navigation click can replace its target before it bubbles to document.
+  // Check the original path before a click closes its nested time popup.
   const path = event.composedPath();
   if (
     (root.value && path.includes(root.value)) ||
-    (popup.value && path.includes(popup.value))
+    (popup.value && path.includes(popup.value)) ||
+    [...childBranches].some(({ popup }) => popup.value && path.includes(popup.value))
   )
     return;
   if (
@@ -339,7 +354,8 @@ function open() {
   mobile.value = window.innerWidth <= 640;
   resetDraft();
   visible.value = true;
-  document.addEventListener('click', outside);
+  document.addEventListener('click', outside, true);
+  document.addEventListener('keydown', childTab);
   window.addEventListener('resize', updatePosition);
   window.visualViewport?.addEventListener('resize', updatePosition);
   window.visualViewport?.addEventListener('scroll', updatePosition);
@@ -351,7 +367,8 @@ function open() {
   });
 }
 function cleanup() {
-  document.removeEventListener('click', outside);
+  document.removeEventListener('click', outside, true);
+  document.removeEventListener('keydown', childTab);
   window.removeEventListener('resize', updatePosition);
   window.visualViewport?.removeEventListener('resize', updatePosition);
   window.visualViewport?.removeEventListener('scroll', updatePosition);
@@ -457,11 +474,23 @@ async function focusDay() {
       ?.querySelector<HTMLButtonElement>('[aria-label="选择年份"]')
       ?.focus();
 }
+const tabStops = 'button:not(:disabled):not([tabindex="-1"]), input:not(:disabled), select:not(:disabled)';
+function childTab(event: KeyboardEvent) {
+  const target = event.target;
+  if (
+    mobile.value && event.key === 'Tab' && !event.defaultPrevented &&
+    target instanceof Node &&
+    [...childBranches].some(branch => branch.visible.value && branch.popup.value?.contains(target))
+  ) keydown(event);
+}
 function keydown(event: KeyboardEvent) {
   if (mobile.value && visible.value && event.key === 'Tab' && popup.value) {
-    const targets = [...popup.value.querySelectorAll<HTMLElement>(
-      'button:not(:disabled):not([tabindex="-1"]), input:not(:disabled), select:not(:disabled)',
-    )];
+    const targets = [...popup.value.querySelectorAll<HTMLElement>(tabStops)].flatMap(target => {
+      const child = [...childBranches].find(branch => branch.visible.value && branch.trigger.value?.contains(target));
+      return child?.popup.value
+        ? [target, ...child.popup.value.querySelectorAll<HTMLElement>(tabStops)]
+        : [target];
+    });
     const index = targets.indexOf(document.activeElement as HTMLElement);
     if (targets.length) {
       event.preventDefault();
@@ -527,23 +556,40 @@ async function focusout(event: FocusEvent) {
   const target = event.relatedTarget ?? document.activeElement;
   if (
     target instanceof Node &&
-    (root.value?.contains(target) || popup.value?.contains(target))
+    (root.value?.contains(target) || popup.value?.contains(target) ||
+      [...childBranches].some(branch => branch.visible.value && branch.popup.value?.contains(target)))
   )
     return;
   close();
   emit('blur', event);
   void formItem?.validate('blur');
 }
-const unregister = props.inline
-  ? undefined
-  : overlay?.registerBranch({
-      trigger: root,
-      popup,
-      visible,
-      close,
-      focus,
-      tabThroughPopup: true,
-    });
+const branch: OverlayBranch = {
+  trigger: root,
+  popup,
+  visible,
+  close,
+  focus,
+  tabThroughPopup: true,
+};
+const unregister = props.inline ? undefined : overlay?.registerBranch(branch);
+// Nested time pickers edit the calendar draft and must not validate the form.
+provide(ztFormItemKey as InjectionKey<ZtFormFieldContext | undefined>, undefined);
+provide(overlayContextKey, {
+  layer: computed(() => position.value.zIndex),
+  interactive: computed(() => visible.value && overlay?.interactive.value !== false),
+  registerBranch(child) {
+    const ownsChild = !child.owner;
+    if (ownsChild) child.owner = branch;
+    childBranches.add(child);
+    const unregisterParent = overlay?.registerBranch(child);
+    return () => {
+      childBranches.delete(child);
+      unregisterParent?.();
+      if (ownsChild) child.owner = undefined;
+    };
+  },
+});
 watch(
   () => overlay?.interactive.value,
   (value) => {
@@ -581,6 +627,7 @@ defineExpose({ focus, blur, open, close, clear });
       `zt-date-picker--status-${status}`,
       {
         'is-disabled': disabled,
+        'is-readonly': readonly,
         'is-open': visible,
         'has-clear': clearable && displayValue && !disabled && !readonly,
         'is-range': range,
@@ -769,21 +816,20 @@ defineExpose({ focus, blur, open, close, clear });
           </section>
         </div>
         <div v-if="datetime" class="zt-date-picker__time">
-          <label
-            >{{ range ? '开始时间' : '时间'
-            }}<input
-              v-model="startTime"
-              type="time"
-              step="1"
-              :aria-label="range ? '开始时间' : '时间'"
-          /></label>
-          <label v-if="range"
-            >结束时间<input
-              v-model="endTime"
-              type="time"
-              step="1"
-              aria-label="结束时间"
-          /></label>
+          <div v-for="{ endpoint, label } in timeFields" :key="endpoint" class="zt-date-picker__time-field">
+            <span>{{ label }}</span>
+            <ZtTimePicker
+              :model-value="endpoint === 'end' ? endTime : startTime"
+              :aria-label="label"
+              format="HH:mm:ss"
+              :size="size"
+              :status="status === 'error' ? 'danger' : status"
+              :disabled="disabled"
+              :readonly="readonly"
+              :underline="false"
+              @update:model-value="updateTime(endpoint, $event)"
+            />
+          </div>
         </div>
       </div>
       <footer v-if="!inline || datetime || shortcuts.length" class="zt-date-picker__footer">

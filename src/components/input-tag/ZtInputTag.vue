@@ -45,7 +45,7 @@ if (form)
 const editable = computed(() => !disabled.value && !props.readonly);
 const commitOnEnter = computed(() => props.commitOn === 'enter' || props.commitOn === 'both');
 const commitOnBlur = computed(() => props.commitOn === 'blur' || props.commitOn === 'both');
-const placeholderText = computed(() => props.placeholder ?? (
+const placeholderText = computed(() => (disabled.value || props.readonly) ? '' : props.placeholder ?? (
   props.commitOn === 'blur' ? '输入后失焦添加'
     : props.commitOn === 'enter' ? '输入后按回车'
       : '输入后按回车或失焦添加'
@@ -114,12 +114,13 @@ function clear() {
 <template>
   <div
     class="zt-input-tag zt-entry-status"
+    :data-zt-field-status="status"
     :style="
       entryStatusStyle(
         form?.validateState.value === 'error' ? 'danger' : status,
       )
     "
-    :class="[`zt-input-tag--${size}`, { 'is-form-underline': underline, 'is-disabled': disabled }]"
+    :class="[`zt-input-tag--${size}`, { 'is-form-underline': underline, 'is-disabled': disabled, 'is-readonly': readonly }]"
     :aria-disabled="disabled"
   >
     <span v-for="(tag, i) in modelValue" :key="i" class="zt-input-tag__tag"

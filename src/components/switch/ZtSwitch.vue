@@ -33,6 +33,7 @@ const classes = computed(() => [
   `zt-switch--${props.status}`,
   isChecked.value && 'is-checked',
   isDisabled.value && 'is-disabled',
+  props.readonly && 'is-readonly',
   props.loading && 'is-loading',
   configSize.value !== 'default' && `zt-switch--${configSize.value}`,
 ])
@@ -43,7 +44,7 @@ const trackStyle = computed(() => {
 })
 
 function toggle() {
-  if (isDisabled.value || props.loading) return
+  if (isDisabled.value || props.readonly || props.loading) return
   const next = isChecked.value ? props.inactiveValue : props.activeValue
   emit('update:modelValue', next)
   emit('change', next)
@@ -52,7 +53,7 @@ function toggle() {
 </script>
 
 <template>
-  <div :class="classes" :style="trackStyle" v-bind="$attrs" role="switch" :id="formItem?.inputId" :aria-checked="isChecked" :aria-disabled="isDisabled || loading" :aria-busy="loading" :tabindex="isDisabled || loading ? -1 : 0" @click="toggle" @keydown.space.prevent="toggle" @keydown.enter.prevent="toggle" @focusout="formItem?.validate('blur')">
+  <div :class="classes" :style="trackStyle" v-bind="$attrs" role="switch" :id="formItem?.inputId" :aria-checked="isChecked" :aria-disabled="isDisabled || loading" :aria-readonly="readonly || undefined" :aria-busy="loading" :tabindex="isDisabled || loading ? -1 : 0" @click="toggle" @keydown.space.prevent="toggle" @keydown.enter.prevent="toggle" @focusout="formItem?.validate('blur')">
     <span v-if="inactiveText" class="zt-switch__label zt-switch__label--left" :class="{ 'is-active': !isChecked }">
       {{ inactiveText }}
     </span>

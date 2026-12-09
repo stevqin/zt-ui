@@ -52,7 +52,7 @@ describe('selection controls own the Form underline boundary', () => {
     await w.setProps({ underline: false })
     expect(w.find('.is-form-underline').exists()).toBe(false)
     expect('underline' in component.props).toBe(true)
-    expect(css(w, component === ZtInputTag ? '.zt-input__wrapper' : surface).borderTopWidth).toBe('1px')
+    expect(css(w, surface).borderTopWidth).toBe('1px')
   })
 
   it.each(controls)('%s retains every size and paints focus inward without resizing', async (_, component, _root, surface) => {
@@ -212,5 +212,5 @@ it('preserves ordinary Autocomplete nested-input hover and underline focus', asy
 it.each(controls)('%s explicit false restores the outlined surface inside an underline Form', (_, component, _root, surface) => {
   const w = form(component, { underline: false })
   expect(w.find('.is-form-underline').exists()).toBe(false)
-  expect(css(w, component === ZtInputTag ? ".zt-input__wrapper" : surface).borderTopWidth).toBe('1px')
+  expect(css(w, surface).borderTopWidth).toBe('1px')
 })

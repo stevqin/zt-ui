@@ -97,3 +97,24 @@ for (const [id, selector] of [
     expect(Math.abs(inner.width - outer.width)).toBeLessThan(1);
   });
 }
+
+for (const [example, width] of [['basic', 1366], ['range', 390]] as const) {
+  test(`time-picker ${example} uses compact padding and keeps the popup usable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto(`/#/components/time-picker#example-${example}`);
+    const examplePanel = page.locator(`#example-${example}`);
+    const field = examplePanel.getByRole('combobox');
+    await field.click();
+    const panel = page.locator('.zt-time-picker__panel');
+    const popup = page.locator('.zt-popover').filter({ has: panel });
+    await expect(popup).toHaveCSS('padding', '6px 8px');
+    await expect(panel.locator('.zt-time-picker__columns')).toHaveCSS('column-gap', '6px');
+    if (example === 'range') await expect(panel.getByRole('group', { name: '选择时间端点' })).toBeVisible();
+    const box = (await popup.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    await panel.getByRole('button', { name: '确定' }).click();
+    await expect(popup).toHaveCount(0);
+    await expect(field).toBeFocused();
+  });
+}

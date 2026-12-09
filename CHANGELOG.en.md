@@ -2,6 +2,14 @@
 
 **English** · [简体中文](./CHANGELOG.md)
 
+## 0.13.8 — 2026-12-09
+
+### Improved
+
+- ZtMenu keeps the primary column in place as the secondary column expands or collapses. Adjacent modules retain spacing between selected and hovered states, and collapsed modules open grouped menus.
+- Form controls share readonly, disabled, hover, focus, and validation styles. Dark readonly fields use a darker surface, InputTag chips retain visible borders, and underlined InputTag fields retain their leading inset.
+- DateTimePicker uses TimePicker for hours, minutes, and seconds. Confirming a time updates the draft until the date panel is confirmed. Time popovers have tighter padding.
+
 ## 0.13.7 — 2026-11-26
 
 ### Fixed
