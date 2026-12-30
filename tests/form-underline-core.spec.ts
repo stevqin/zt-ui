@@ -11,7 +11,7 @@ import {
 const controls = [
   ['input', ZtInput, '.zt-input', '.zt-input__wrapper'],
   ['password', ZtPassword, '.zt-password', '.zt-input__wrapper'],
-  ['number', ZtInputNumber, '.zt-input-number', '.zt-input-number'],
+  ['number', ZtInputNumber, '.zt-input-number', '.zt-input-number__inner'],
   ['otp', ZtInputOtp, '.zt-input-otp', '.zt-input-otp__cell'],
   ['mention', ZtMention, '.zt-mention', 'textarea'],
 ] as const
@@ -179,7 +179,7 @@ describe('Core underline CSS and preserved behavior', () => {
     await wrapper.vm.validate()
     await focusControl(wrapper)
     expect(wrapper.get('.zt-form-item').classes()).toContain('is-success')
-    const surface = component === ZtInput ? '.zt-input__wrapper' : '.zt-input-number'
+    const surface = component === ZtInput ? '.zt-input__wrapper' : '.zt-input-number__inner'
     expect(surfaceStyle(wrapper, surface).borderBottomColor).toBe('#22c55e')
     expect(surfaceStyle(wrapper, surface).boxShadow).toContain('#22c55e')
   })
@@ -207,7 +207,7 @@ describe('Core underline CSS and preserved behavior', () => {
 it.each(controls)('%s explicit false restores the outlined surface inside an underline Form', (_, component, _root, surface) => {
   const w = inForm(component, { underline: false })
   expect(w.find('.is-form-underline').exists()).toBe(false)
-  expect(surfaceStyle(w, surface).borderTopWidth).toBe('1px')
+  expect(surfaceStyle(w, component === ZtInputNumber ? '.zt-input-number' : surface).borderTopWidth).toBe('1px')
 })
 
 it('keeps Mention suggestion-slot helpers outlined with a local underline override', async () => {

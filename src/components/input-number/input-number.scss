@@ -101,21 +101,111 @@
 .zt-input-number__control:focus { outline: var(--zt-focus-ring-width, 0px) solid var(--glass-accent); outline-offset: -3px; }
 
 .zt-input-number.is-form-underline {
-  --zt-number-underline-color: var(--glass-accent);
-  @include underline.surface;
+  --zt-number-underline-color: var(--glass-default-line);
+  --zt-number-button-size: calc(var(--zt-number-height) - 6px);
+  --zt-number-icon-size: 10px;
+  --zt-number-button-line: color-mix(in srgb, var(--zt-text, #59616a) 18%, transparent);
+  grid-template-columns: var(--zt-number-height) minmax(0, 1fr) var(--zt-number-height);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  column-gap: 6px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 
-  > .zt-input-number__control { border: 0; background: transparent; }
+  > .zt-input-number__inner {
+    @include underline.surface;
+    grid-column: 2;
+    grid-row: 1;
+    border-bottom-color: var(--zt-number-underline-color);
+  }
 
-  &:focus-within:not(.is-disabled) { @include underline.focus(var(--zt-number-underline-color)); }
-  &.is-disabled { @include underline.disabled; }
+  > .zt-input-number__control {
+    position: relative;
+    grid-row: 1;
+    justify-self: center;
+    width: var(--zt-number-button-size);
+    height: var(--zt-number-button-size);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0;
+    outline-offset: 2px;
+    transition: color 160ms, border-color 160ms, box-shadow 160ms, filter 160ms;
+
+    &::before,
+    &::after {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      border-radius: 1px;
+      background: currentColor;
+    }
+    &::before { content: ''; width: var(--zt-number-icon-size); height: 2px; }
+
+    &:hover:not(:disabled) { color: var(--glass-accent); }
+    &:active:not(:disabled) { color: var(--glass-accent-ink); }
+  }
+
+  &.zt-input-number--round-controls > .zt-input-number__control {
+    border: 1px solid var(--zt-number-button-line);
+    border-radius: 50%;
+    background: linear-gradient(165deg,
+      color-mix(in srgb, var(--zt-surface, #fff) 92%, #fff),
+      color-mix(in srgb, var(--zt-surface-soft, #f4f6f8) 92%, var(--zt-text, #59616a)));
+    box-shadow: 0 2px 4px rgba(15, 23, 42, .14),
+      0 1px 1px rgba(15, 23, 42, .08),
+      inset 0 1px 0 rgba(255, 255, 255, .65),
+      inset 0 -1px 1px rgba(15, 23, 42, .1);
+
+    &:hover:not(:disabled) {
+      border-color: var(--glass-accent-line);
+      color: var(--glass-accent);
+      filter: brightness(1.04);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, .16),
+        inset 0 1px 0 rgba(255, 255, 255, .7),
+        inset 0 -1px 1px rgba(15, 23, 42, .12);
+    }
+
+    &:active:not(:disabled) {
+      filter: brightness(.98);
+      box-shadow: 0 1px 1px rgba(15, 23, 42, .08),
+        inset 0 2px 3px rgba(15, 23, 42, .18),
+        inset 0 -1px 0 rgba(255, 255, 255, .35);
+    }
+
+    &:disabled { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+  }
+
+  > .zt-input-number__decrease { grid-column: 1; }
+  > .zt-input-number__increase {
+    grid-column: 3;
+    &::after { content: ''; width: 2px; height: var(--zt-number-icon-size); }
+  }
+
+  &:focus-within:not(.is-disabled) > .zt-input-number__inner {
+    @include underline.focus(var(--glass-accent));
+  }
+  &.is-disabled > .zt-input-number__inner { @include underline.disabled; }
+
+  &.zt-input-number--mini { --zt-number-icon-size: 8px; }
+  &.zt-input-number--medium,
+  &.zt-input-number--large { --zt-number-icon-size: 12px; }
+
+  &.zt-input-number--without-controls {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    > .zt-input-number__inner { grid-column: 1; }
+  }
 }
+
 @each $state, $color in (error: #ef4444, success: #22c55e) {
   .zt-form-item.is-#{$state} .zt-input-number.is-form-underline {
     --zt-number-underline-color: #{$color};
-    border-bottom-color: var(--zt-number-underline-color);
+    &:focus-within:not(.is-disabled) > .zt-input-number__inner {
+      @include underline.focus(var(--zt-number-underline-color));
+    }
   }
 }
-.zt-form-item .zt-input-number.is-form-underline:focus-within:not(.is-disabled) {
-  @include underline.focus(var(--zt-number-underline-color));
-}
-.zt-form-item .zt-input-number.is-form-underline.is-disabled { @include underline.disabled; }

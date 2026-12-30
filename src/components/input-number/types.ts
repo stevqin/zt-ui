@@ -18,5 +18,8 @@ export interface ZtInputNumberProps {
   disabled?: boolean
   readonly?: boolean
   controls?: boolean
+  /** 下边框模式使用圆形步进按钮，默认 false，仅显示加减符号。 */
+  roundControls?: boolean
+  /** 普通模式的按钮位置；下边框模式始终将减号与加号放在输入框两侧。 */
   controlsPosition?: ZtInputNumberControlsPosition
 }

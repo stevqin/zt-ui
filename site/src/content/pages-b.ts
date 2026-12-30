@@ -95,6 +95,12 @@ export const pagesB: DocPage[] = [
         description: "严格步长将值约束到步长网格，可关闭调整按钮。",
         file: "src/examples/input-number/Controls.vue",
       },
+      {
+        id: "underline",
+        title: "下边框与圆形按钮",
+        description: "下边框仅位于数字区域，默认只显示两侧加减符号。设置 round-controls 开启有质感的圆形按钮。支持继承表单的下边框、只读和禁用状态。",
+        file: "src/examples/input-number/Underline.vue",
+      },
     ],
   },
   {

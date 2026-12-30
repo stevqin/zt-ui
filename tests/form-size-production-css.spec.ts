@@ -45,7 +45,7 @@ function markAncestors(target: Element, className: string) {
 const controls = [
   ['Input', ZtInput, '.zt-input__wrapper'],
   ['Password', ZtPassword, '.zt-input__wrapper'],
-  ['InputNumber', ZtInputNumber, '.zt-input-number'],
+  ['InputNumber', ZtInputNumber, '.zt-input-number__inner'],
   ['Mention', ZtMention, 'textarea'],
   ['InputOtp', ZtInputOtp, '.zt-input-otp__cell'],
 ] as const
@@ -105,8 +105,9 @@ describe('production CSS: Form semantic underlines', () => {
 
   it.each(controls)('%s preserves ordinary outlined surfaces', async (_, component, surface) => {
     const wrapper = await formControl(component, 'neutral', false)
-    expect(getComputedStyle(wrapper.get(surface).element).borderTopWidth).toBe('1px')
-    expect(getComputedStyle(wrapper.get(surface).element).borderRadius).not.toBe('0px')
+    const outlinedSurface = component === ZtInputNumber ? '.zt-input-number' : surface
+    expect(getComputedStyle(wrapper.get(outlinedSurface).element).borderTopWidth).toBe('1px')
+    expect(getComputedStyle(wrapper.get(outlinedSurface).element).borderRadius).not.toBe('0px')
   })
 
   it.each(controls.slice(0, 3))('%s preserves neutral hover and theme focus', async (_, component, surface) => {

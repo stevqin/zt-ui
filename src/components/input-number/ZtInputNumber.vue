@@ -20,6 +20,7 @@ const props = withDefaults(defineProps<ZtInputNumberProps>(), {
   disabled: false,
   readonly: false,
   controls: true,
+  roundControls: false,
   controlsPosition: 'default',
 })
 const effectiveReadonly = useZtControlReadonly(() => props.readonly)
@@ -54,6 +55,7 @@ const classes = computed(() => [
   'zt-input-number',
   props.money && 'zt-input-number--money',
   underline.value && 'is-form-underline',
+  underline.value && props.roundControls && 'zt-input-number--round-controls',
   effectiveSize.value !== 'default' && `zt-input-number--${effectiveSize.value}`,
   props.controlsPosition === 'left' && 'zt-input-number--controls-left',
   props.controlsPosition === 'right' && 'zt-input-number--controls-right',

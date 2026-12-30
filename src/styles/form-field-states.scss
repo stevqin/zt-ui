@@ -17,7 +17,8 @@
 // Each compound control names its own surface so nested controls and popups are unaffected.
 $fields: (
   '.zt-input:where(:not(.zt-time-picker .zt-input, .zt-input-tag .zt-input, .zt-entry > .zt-popover__reference > .zt-input))': '> .zt-input__wrapper',
-  '.zt-input-number': '',
+  '.zt-input-number:not(.is-form-underline)': '',
+  '.zt-input-number.is-form-underline': '> .zt-input-number__inner',
   '.zt-select': '> .zt-select__control',
   '.zt-date-picker': '',
   '.zt-time-picker': '> .zt-popover__reference > .zt-input > .zt-input__wrapper',
@@ -131,7 +132,6 @@ $fields: (
   background-color: var(--zt-surface, #fff);
 }
 
-.zt-input-number.is-readonly > .zt-input-number__control,
 .zt-select.is-readonly > .zt-select__control > .zt-select__caret,
 .zt-select-box.is-readonly .zt-select-box__arrow,
 .zt-time-picker.is-readonly .zt-time-picker__icon {

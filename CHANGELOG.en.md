@@ -2,6 +2,20 @@
 
 **English** · [简体中文](./CHANGELOG.md)
 
+## 0.13.10 — 2026-12-30
+
+### Added
+
+- **InputNumber** adds `round-controls`. Underline mode shows plain minus and plus symbols by default. Enable `round-controls` for circular buttons with highlights and shadows.
+
+### Improved
+
+- **InputNumber underline** spans only the numeric input, with minus and plus controls on opposite sides. Icons use centered whole-pixel dimensions across all five sizes. Hover and press feedback changes color, brightness, and shadows while keeping position and size fixed.
+
+### Fixed
+
+- **Readonly InputNumber** keeps both controls visible and prevents changes through clicks or arrow keys.
+
 ## 0.13.9 — 2026-12-09
 
 ### Added
